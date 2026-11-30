@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 // Seeder: akun admin awal + data contoh untuk demo dashboard.
 // Jalankan: npm run db:seed
 

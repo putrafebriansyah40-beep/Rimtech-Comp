@@ -69,3 +69,51 @@ export const slotSchema = z.object({
   isStoreOpen: z.boolean(),
   notes: z.string().trim().max(255).optional(),
 });
+
+export const midtransWebhookSchema = z.object({
+  order_id: z.string().min(1).max(100),
+  status_code: z.string().min(1).max(10),
+  gross_amount: z.string().min(1).max(30),
+  signature_key: z.string().min(1).max(256),
+  transaction_status: z.string().min(1).max(50),
+  transaction_time: z.string().optional(),
+  settlement_time: z.string().optional(),
+  fraud_status: z.string().optional(),
+  payment_type: z.string().optional(),
+});
+
+export const updateProfileSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(3, "Nama tampilan minimal 3 karakter")
+    .max(100, "Nama tampilan maksimal 100 karakter"),
+  phoneNumber: z
+    .string()
+    .trim()
+    .max(20)
+    .optional()
+    .transform((v) => (v ? v.replace(/[\s-]/g, "") : ""))
+    .refine(
+      (v) => !v || phoneRegex.test(v),
+      "Nomor WhatsApp tidak valid (contoh: 081234567890)"
+    ),
+});
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Password saat ini wajib diisi").max(128),
+    newPassword: z
+      .string()
+      .min(8, "Password baru minimal 8 karakter")
+      .max(128, "Password baru maksimal 128 karakter"),
+    confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Konfirmasi password baru tidak cocok",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.currentPassword !== data.newPassword, {
+    message: "Password baru tidak boleh sama dengan password saat ini",
+    path: ["newPassword"],
+  });

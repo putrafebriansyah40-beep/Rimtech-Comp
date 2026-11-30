@@ -107,13 +107,29 @@ export type MidtransNotification = {
 /** Payment.verifyWebhookNotification() - validasi signature SHA512 Midtrans */
 export function verifySignature(n: MidtransNotification): boolean {
   if (!config.midtrans.serverKey) return false;
+  if (
+    typeof n.order_id !== "string" ||
+    typeof n.status_code !== "string" ||
+    typeof n.gross_amount !== "string" ||
+    typeof n.signature_key !== "string"
+  ) {
+    return false;
+  }
   const expected = crypto
     .createHash("sha512")
     .update(n.order_id + n.status_code + n.gross_amount + config.midtrans.serverKey)
     .digest("hex");
-  const a = Buffer.from(expected);
-  const b = Buffer.from(n.signature_key ?? "");
+  const a = Buffer.from(expected, "utf8");
+  const b = Buffer.from(n.signature_key, "utf8");
   return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+/** Mengubah timestamp Midtrans ('YYYY-MM-DD HH:mm:ss' WIB atau ISO) menjadi Date yang valid */
+export function parseMidtransTime(time?: string): Date | undefined {
+  if (!time) return undefined;
+  const iso = time.includes("T") ? time : `${time.replace(" ", "T")}+07:00`;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? undefined : d;
 }
 
 /** Memeriksa status transaksi langsung ke API Midtrans (berguna di localhost tanpa webhook) */

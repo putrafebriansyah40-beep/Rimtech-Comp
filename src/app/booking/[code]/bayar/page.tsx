@@ -5,7 +5,7 @@ import { Footer } from "@/components/footer";
 import { PaymentView } from "@/components/payment-view";
 import { getBookingByCode } from "@/lib/services/booking";
 import { qrDataUrl } from "@/lib/services/payment";
-import { config } from "@/lib/config";
+import { config, isSandboxSimulationAllowed } from "@/lib/config";
 import { toNumber } from "@/lib/utils";
 
 export const metadata = {
@@ -49,9 +49,11 @@ export default async function BookingPaymentPage({
             invoiceNumber={dpPayment?.invoiceNumber ?? "-"}
             amount={toNumber(dpPayment?.amount)}
             qrDataUrlString={qrImage}
+            qrisUrl={dpPayment?.qrisUrl ?? null}
             qrisString={dpPayment?.qrisString ?? null}
             expiresAt={dpPayment?.expiresAt ? dpPayment.expiresAt.toISOString() : null}
-            isSimulation={!config.midtrans.isProduction}
+            canSimulate={isSandboxSimulationAllowed()}
+            isMidtransSandbox={Boolean(config.midtrans.serverKey) && !config.midtrans.isProduction}
             laptopName={`${booking.laptopBrand} ${booking.laptopModel}`}
           />
         </div>

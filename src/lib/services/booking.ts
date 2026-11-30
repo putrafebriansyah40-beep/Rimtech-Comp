@@ -164,7 +164,11 @@ export async function createBooking(data: BookingData) {
 // ---------------------------------------------------------------------
 // FR-04: Pembayaran terverifikasi (webhook / simulasi)
 // ---------------------------------------------------------------------
-export async function markPaymentSettled(orderId: string, transactionTime?: Date) {
+export async function markPaymentSettled(
+  orderId: string,
+  transactionTime?: Date,
+  paidAmount?: number,
+) {
   const result = await prisma.$transaction(async (tx) => {
     const payment = await tx.payment.findFirst({
       where: { gatewayOrderId: orderId },
@@ -172,6 +176,10 @@ export async function markPaymentSettled(orderId: string, transactionTime?: Date
     });
     if (!payment) return null;
     if (payment.paymentStatus === "SETTLEMENT") return { changed: false, bookingId: payment.bookingId };
+
+    if (paidAmount !== undefined && (!Number.isFinite(paidAmount) || paidAmount < toNumber(payment.amount))) {
+      throw new BookingError("Nominal pembayaran kurang dari jumlah tagihan.");
+    }
 
     await tx.payment.update({
       where: { id: payment.id },

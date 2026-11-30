@@ -13,7 +13,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { getBookingByCode } from "@/lib/services/booking";
 import { formatDateID, dateToTime } from "@/lib/dates";
-import { formatRupiah, toNumber } from "@/lib/utils";
+import { formatRupiah, toNumber, maskName, maskPhone } from "@/lib/utils";
 import { STORE } from "@/lib/constants";
 import { BookingBadge } from "@/components/ui/status-badge";
 
@@ -95,12 +95,12 @@ export default async function BookingSuccessPage({
               <div className="space-y-3 pt-2">
                 <div className="flex justify-between py-2 border-b border-slate-100">
                   <span className="text-slate-500">Nama Pelanggan:</span>
-                  <span className="font-semibold text-slate-900">{booking.customer.fullName}</span>
+                  <span className="font-semibold text-slate-900">{maskName(booking.customer.fullName)}</span>
                 </div>
                 <div className="flex justify-between py-2 border-b border-slate-100">
                   <span className="text-slate-500">Nomor WhatsApp:</span>
                   <span className="font-mono font-semibold text-slate-900">
-                    +{booking.customer.whatsappNumber}
+                    +{maskPhone(booking.customer.whatsappNumber)}
                   </span>
                 </div>
                 <div className="flex justify-between py-2 border-b border-slate-100">

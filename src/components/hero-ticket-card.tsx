@@ -24,8 +24,8 @@ export function HeroTicketCard({ dpAmount }: HeroTicketCardProps) {
         border: isHovered ? "1px solid var(--primary-border)" : "1px solid var(--border)",
         padding: "1.75rem",
         boxShadow: isHovered
-          ? "0 25px 35px -10px rgba(15, 23, 42, 0.12), 0 0 50px rgba(2, 132, 199, 0.18)"
-          : "0 20px 30px -10px rgba(15, 23, 42, 0.1), 0 0 40px rgba(2, 132, 199, 0.1)",
+          ? "0 24px 48px -12px rgba(15, 23, 42, 0.16), 0 8px 20px -8px rgba(2, 132, 199, 0.16)"
+          : "0 20px 36px -12px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.06)",
         display: "flex",
         flexDirection: "column",
         gap: "1.25rem",

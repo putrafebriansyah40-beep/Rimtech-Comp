@@ -13,13 +13,12 @@ import {
   Flame,
   ArrowRight,
   Phone,
-  Sparkles,
-  CheckCircle,
 } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { HeroTicketCard } from "@/components/hero-ticket-card";
 import { FaqAccordion } from "@/components/faq-accordion";
+import { ScrollChoreography } from "@/components/scroll-choreography";
 import { STORE } from "@/lib/constants";
 import { config } from "@/lib/config";
 import { formatRupiah } from "@/lib/utils";
@@ -108,62 +107,49 @@ export default function HomePage() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh", backgroundColor: "var(--bg-page)" }}>
+      <ScrollChoreography />
       <Navbar />
 
-      {/* Hero Section with Layered Depth & Ambient Glow */}
+      {/* Beat 1 — Hero: Editorial Split & Interactive Ticket Card */}
       <section
         style={{
           position: "relative",
           overflow: "hidden",
-          padding: "5rem 0 6rem",
-          background: "linear-gradient(180deg, rgba(224, 242, 254, 0.55) 0%, #ffffff 60%, #f8fafc 100%)",
+          padding: "4.5rem 0 5.5rem",
+          background: "linear-gradient(180deg, rgba(224, 242, 254, 0.45) 0%, #ffffff 65%, #f8fafc 100%)",
           borderBottom: "1px solid var(--border)",
         }}
       >
-        {/* Ambient Breathing Glow Orbs (Scroll-Craft Visual Depth) */}
         <div className="ambient-glow-orb ambient-glow-1" />
         <div className="ambient-glow-orb ambient-glow-2" />
 
         <div className="container" style={{ position: "relative", zIndex: 2 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "3.5rem", alignItems: "center" }}>
-            {/* Left Copy */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: "3.5rem", alignItems: "center" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-              <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", width: "fit-content", padding: "0.375rem 0.875rem", borderRadius: "var(--radius-full)", backgroundColor: "var(--primary-light)", border: "1px solid var(--primary-border)" }}>
-                <Sparkles style={{ width: "0.875rem", height: "0.875rem", color: "var(--primary)" }} />
-                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--primary)", letterSpacing: "0.02em" }}>
-                  Sistem Servis Laptop Berjadwal Pasti
-                </span>
-              </div>
-
               <h1
                 style={{
-                  fontSize: "3rem",
+                  fontSize: "clamp(2.125rem, 4.2vw, 3rem)",
                   fontWeight: 800,
                   color: "var(--text-primary)",
-                  lineHeight: 1.15,
+                  lineHeight: 1.12,
                   letterSpacing: "-0.03em",
                 }}
               >
                 Servis Laptop Tanpa Antre,{" "}
-                <span
-                  style={{
-                    background: "linear-gradient(135deg, #0284c7 0%, #06b6d4 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                  }}
-                >
-                  Tanpa Tebak-Tebakan Jadwal
-                </span>
+                <span style={{ color: "var(--primary)" }}>Tanpa Tebak-Tebakan Jadwal</span>
               </h1>
 
-              <p style={{ fontSize: "1.0625rem", color: "var(--text-secondary)", lineHeight: 1.6, maxWidth: "560px" }}>
+              <p style={{ fontSize: "1.0625rem", color: "var(--text-secondary)", lineHeight: 1.65, maxWidth: "560px" }}>
                 Pilih jadwal penyerahan laptop sesuai kuota harian toko, bayar DP mudah via QRIS, dan
                 pantau perkembangan perbaikan secara real-time langsung dari smartphone Anda.
               </p>
 
-              {/* CTAs */}
-              <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap", paddingTop: "0.5rem" }}>
-                <Link href="/booking" className="btn btn-primary btn-lg" style={{ boxShadow: "0 6px 20px rgba(2, 132, 199, 0.35)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap", paddingTop: "0.25rem" }}>
+                <Link
+                  href="/booking"
+                  className="btn btn-primary btn-lg"
+                  style={{ boxShadow: "0 8px 20px -4px rgba(2, 132, 199, 0.35)" }}
+                >
                   <CalendarCheck style={{ width: "1.125rem", height: "1.125rem" }} />
                   <span>Booking Servis Sekarang</span>
                 </Link>
@@ -173,7 +159,6 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              {/* Trust Badges */}
               <div
                 style={{
                   display: "grid",
@@ -181,11 +166,11 @@ export default function HomePage() {
                   gap: "1.5rem",
                   paddingTop: "1.5rem",
                   borderTop: "1px solid var(--border)",
-                  marginTop: "1rem",
+                  marginTop: "0.75rem",
                 }}
               >
                 <div>
-                  <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--text-primary)" }}>100%</div>
+                  <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>100%</div>
                   <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 500 }}>Jadwal Terjadwal Pasti</div>
                 </div>
                 <div>
@@ -199,7 +184,6 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right Interactive Mock Card (Living UI) */}
             <div>
               <HeroTicketCard dpAmount={config.dpAmount} />
             </div>
@@ -207,89 +191,105 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4 Langkah Workflow (Scrollytelling & Connected Steps) */}
-      <section style={{ padding: "5.5rem 0", backgroundColor: "#ffffff" }}>
+      {/* Beat 2 — Alur Servis: Scroll-Lit Connected Progression Rail */}
+      <section id="alur-servis" style={{ padding: "5.5rem 0", backgroundColor: "#ffffff" }}>
         <div className="container">
-          <div style={{ textAlign: "center", maxWidth: "680px", margin: "0 auto 3.5rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--primary)", textTransform: "uppercase", letterSpacing: "0.1em" }}>
-              Alur Pelayanan Baru
-            </span>
-            <h2 style={{ fontSize: "2.25rem", fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
+          <div style={{ maxWidth: "660px", marginBottom: "3.5rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+            <h2 style={{ fontSize: "clamp(1.75rem, 3vw, 2.25rem)", fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.025em" }}>
               4 Langkah Mudah Servis di RimTech Comp
             </h2>
             <p style={{ fontSize: "0.9375rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
-              Transformasi dari sistem lama yang serba spekulasi dan manual menuju sistem reservasi yang
-              pasti, terstruktur, dan nyaman untuk pelanggan.
+              Alur reservasi terstruktur agar unit Anda langsung ditangani teknisi tanpa antrean menumpuk di bengkel.
             </p>
           </div>
 
-          <div className="workflow-grid">
-            {workflow.map((item) => (
+          <div className="workflow-rail">
+            <div className="workflow-rail-track" aria-hidden="true">
+              <div className="workflow-rail-fill" />
+            </div>
+            {workflow.map((item, idx) => (
               <div
                 key={item.step}
-                className="card card-interactive"
-                style={{ padding: "1.75rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}
+                data-reveal
+                className="scroll-reveal"
+                style={{
+                  position: "relative",
+                  zIndex: 2,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "1rem",
+                  transitionDelay: `${idx * 75}ms`,
+                }}
               >
                 <div
-                  className="card-icon-zoom"
                   style={{
                     width: "3rem",
                     height: "3rem",
                     borderRadius: "var(--radius-md)",
-                    background: "linear-gradient(135deg, #0284c7 0%, #06b6d4 100%)",
-                    color: "white",
+                    backgroundColor: "var(--primary)",
+                    color: "#ffffff",
+                    fontFamily: "var(--font-mono)",
                     fontWeight: 800,
-                    fontSize: "1.125rem",
+                    fontSize: "1rem",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    boxShadow: "0 4px 12px rgba(2, 132, 199, 0.35)",
+                    border: "4px solid #ffffff",
+                    boxShadow: "0 4px 12px -2px rgba(2, 132, 199, 0.28)",
                   }}
                 >
                   {item.step}
                 </div>
-                <h3 style={{ fontWeight: 700, fontSize: "1.0625rem", color: "var(--text-primary)", marginTop: "0.25rem" }}>
-                  {item.title}
-                </h3>
-                <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>{item.desc}</p>
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                  <h3 style={{ fontWeight: 700, fontSize: "1.0625rem", color: "var(--text-primary)" }}>
+                    {item.title}
+                  </h3>
+                  <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", lineHeight: 1.65 }}>
+                    {item.desc}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Katalog Layanan */}
-      <section id="layanan" style={{ padding: "5.5rem 0", backgroundColor: "var(--bg-page)", borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }}>
+      {/* Beat 3 — Katalog Layanan: Architectural Hairline Spec Grid */}
+      <section
+        id="layanan"
+        style={{
+          padding: "5.5rem 0",
+          backgroundColor: "var(--bg-page)",
+          borderTop: "1px solid var(--border)",
+          borderBottom: "1px solid var(--border)",
+        }}
+      >
         <div className="container">
-          <div style={{ textAlign: "center", maxWidth: "680px", margin: "0 auto 3.5rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--primary)", textTransform: "uppercase", letterSpacing: "0.1em" }}>
-              Daftar Penanganan
-            </span>
-            <h2 style={{ fontSize: "2.25rem", fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
+          <div style={{ maxWidth: "660px", marginBottom: "3rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+            <h2 style={{ fontSize: "clamp(1.75rem, 3vw, 2.25rem)", fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.025em" }}>
               Layanan Spesialis Perbaikan Laptop
             </h2>
             <p style={{ fontSize: "0.9375rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
-              Mulai dari keluhan hardware ringan hingga tingkat kerusakan motherboard berat ditangani
-              dengan peralatan diagnosa standar laboratorium.
+              Mulai dari keluhan hardware ringan hingga kerusakan motherboard berat ditangani dengan peralatan diagnosa standar laboratorium.
             </p>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "1.5rem" }}>
-            {services.map((s) => {
+          <div className="spec-grid">
+            {services.map((s, idx) => {
               const Icon = s.icon;
               return (
                 <div
                   key={s.title}
-                  className="card card-interactive"
-                  style={{ padding: "1.75rem", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "1.25rem" }}
+                  data-reveal
+                  className="spec-item scroll-reveal"
+                  style={{ transitionDelay: `${(idx % 2) * 70}ms` }}
                 >
                   <div>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem" }}>
                       <div
-                        className="card-icon-zoom"
                         style={{
-                          width: "2.75rem",
-                          height: "2.75rem",
+                          width: "2.5rem",
+                          height: "2.5rem",
                           borderRadius: "var(--radius-md)",
                           backgroundColor: "var(--primary-light)",
                           color: "var(--primary)",
@@ -298,22 +298,26 @@ export default function HomePage() {
                           justifyContent: "center",
                         }}
                       >
-                        <Icon style={{ width: "1.5rem", height: "1.5rem" }} />
+                        <Icon style={{ width: "1.25rem", height: "1.25rem" }} />
                       </div>
                       <span className="badge badge-slate" style={{ fontSize: "0.6875rem" }}>
                         {s.badge}
                       </span>
                     </div>
-                    <h3 style={{ fontWeight: 700, fontSize: "1.0625rem", color: "var(--text-primary)", marginBottom: "0.5rem" }}>{s.title}</h3>
-                    <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>{s.desc}</p>
+                    <h3 style={{ fontWeight: 700, fontSize: "1.0625rem", color: "var(--text-primary)", marginBottom: "0.5rem" }}>
+                      {s.title}
+                    </h3>
+                    <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", lineHeight: 1.65 }}>
+                      {s.desc}
+                    </p>
                   </div>
-                  <div style={{ paddingTop: "1rem", borderTop: "1px solid var(--border)" }}>
+                  <div>
                     <Link
                       href="/booking"
                       style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--primary)", display: "inline-flex", alignItems: "center", gap: "0.375rem" }}
                     >
                       <span>Booking Layanan Ini</span>
-                      <ArrowRight className="card-arrow-shift" style={{ width: "0.875rem", height: "0.875rem" }} />
+                      <ArrowRight style={{ width: "0.875rem", height: "0.875rem" }} />
                     </Link>
                   </div>
                 </div>
@@ -323,15 +327,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* FAQ & Profil Toko (Interactive Accordion) */}
+      {/* Beat 4 — FAQ & Sticky Store Commitment Card */}
       <section id="faq" style={{ padding: "5.5rem 0", backgroundColor: "#ffffff" }}>
         <div className="container">
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "3.5rem" }}>
-            {/* FAQ List with Client Accordion */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: "3.5rem" }}>
+            <div data-reveal className="scroll-reveal" style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
               <div>
-                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--primary)", textTransform: "uppercase", letterSpacing: "0.1em" }}>FAQ</span>
-                <h2 style={{ fontSize: "2rem", fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.02em", marginTop: "0.25rem" }}>
+                <h2 style={{ fontSize: "clamp(1.625rem, 2.8vw, 2rem)", fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.025em" }}>
                   Pertanyaan Sering Diajukan
                 </h2>
               </div>
@@ -339,15 +341,15 @@ export default function HomePage() {
               <FaqAccordion items={faqs} />
             </div>
 
-            {/* Profil Mitra Card */}
-            <div>
+            <div data-reveal className="scroll-reveal" style={{ transitionDelay: "80ms" }}>
               <div
                 style={{
-                  background: "linear-gradient(145deg, #0f172a 0%, #082f49 100%)",
+                  backgroundColor: "#0f172a",
                   color: "#ffffff",
                   borderRadius: "var(--radius-2xl)",
+                  border: "1px solid #1e293b",
                   padding: "2rem",
-                  boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.2)",
+                  boxShadow: "0 20px 32px -12px rgba(15, 23, 42, 0.25)",
                   display: "flex",
                   flexDirection: "column",
                   gap: "1.5rem",
@@ -356,33 +358,33 @@ export default function HomePage() {
                 }}
               >
                 <div>
-                  <span style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--primary)", fontWeight: 700, display: "block", marginBottom: "0.25rem" }}>
+                  <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#38bdf8", display: "block", marginBottom: "0.375rem" }}>
                     Tentang Mitra Toko
                   </span>
                   <h3 style={{ fontSize: "1.5rem", fontWeight: 800, color: "#ffffff" }}>{STORE.name}</h3>
-                  <p style={{ fontSize: "0.8125rem", color: "#94a3b8", marginTop: "0.5rem", lineHeight: 1.6 }}>
+                  <p style={{ fontSize: "0.8125rem", color: "#94a3b8", marginTop: "0.5rem", lineHeight: 1.65 }}>
                     Unit usaha perbaikan laptop yang mengedepankan keterbukaan biaya, kualitas sparepart
-                    berkualitas, dan jaminan pengerjaan dengan teknisi berpengalaman.
+                    terpilih, dan jaminan pengerjaan langsung oleh teknisi berpengalaman.
                   </p>
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: "1rem", fontSize: "0.8125rem", color: "#cbd5e1", borderTop: "1px solid #1e293b", borderBottom: "1px solid #1e293b", padding: "1.25rem 0" }}>
                   <div style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem" }}>
-                    <MapPin style={{ width: "1rem", height: "1rem", color: "var(--primary)", flexShrink: 0, marginTop: "0.125rem" }} />
+                    <MapPin style={{ width: "1rem", height: "1rem", color: "#38bdf8", flexShrink: 0, marginTop: "0.125rem" }} />
                     <div>
                       <strong style={{ color: "#ffffff", display: "block" }}>Alamat Toko:</strong>
                       <span>{STORE.address}</span>
                     </div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                    <Clock style={{ width: "1rem", height: "1rem", color: "var(--primary)", flexShrink: 0 }} />
+                    <Clock style={{ width: "1rem", height: "1rem", color: "#38bdf8", flexShrink: 0 }} />
                     <div>
                       <strong style={{ color: "#ffffff", display: "block" }}>Jam Buka:</strong>
                       <span>{STORE.hours}</span>
                     </div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                    <Phone style={{ width: "1rem", height: "1rem", color: "var(--primary)", flexShrink: 0 }} />
+                    <Phone style={{ width: "1rem", height: "1rem", color: "#38bdf8", flexShrink: 0 }} />
                     <div>
                       <strong style={{ color: "#ffffff", display: "block" }}>WhatsApp Resmi:</strong>
                       <span style={{ fontFamily: "var(--font-mono)" }}>+{STORE.whatsapp}</span>
@@ -393,7 +395,7 @@ export default function HomePage() {
                 <Link
                   href="/booking"
                   className="btn btn-primary btn-block btn-lg"
-                  style={{ boxShadow: "0 4px 15px rgba(2, 132, 199, 0.4)" }}
+                  style={{ boxShadow: "0 6px 18px -4px rgba(2, 132, 199, 0.45)" }}
                 >
                   Ajukan Jadwal Booking Sekarang
                 </Link>

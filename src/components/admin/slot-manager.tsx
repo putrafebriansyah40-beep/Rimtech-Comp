@@ -7,6 +7,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { Modal } from "@/components/ui/modal";
 import { saveSlotAction } from "@/lib/actions/admin";
 import { formatDateID } from "@/lib/dates";
 import type { SlotAvailability } from "@/lib/services/slot";
@@ -145,106 +146,104 @@ export function SlotManager({ initialSlots }: { initialSlots: SlotAvailability[]
 
       {/* Edit Modal */}
       {editingSlot && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold">
-                <Calendar className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-bold text-slate-900 text-base">Atur Kuota & Kalender Toko</h3>
-                <span className="text-xs text-slate-500">
-                  {formatDateID(editingSlot.date)} ({editingSlot.date})
-                </span>
+        <Modal maxWidth="28rem" onBackdropClick={() => !loading && setEditingSlot(null)}>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold">
+              <Calendar className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-bold text-slate-900 text-base">Atur Kuota & Kalender Toko</h3>
+              <span className="text-xs text-slate-500">
+                {formatDateID(editingSlot.date)} ({editingSlot.date})
+              </span>
+            </div>
+          </div>
+
+          <form onSubmit={handleSave} className="space-y-4 text-xs">
+            {/* Status Toko Toggle */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
+                Status Operasional Toko
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(true)}
+                  className={`p-2.5 rounded-xl border text-center font-bold transition-all ${
+                    isOpen
+                      ? "border-emerald-600 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500/20"
+                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  Toko Buka
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  className={`p-2.5 rounded-xl border text-center font-bold transition-all ${
+                    !isOpen
+                      ? "border-rose-600 bg-rose-50 text-rose-800 ring-2 ring-rose-500/20"
+                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  Toko Libur / Tutup
+                </button>
               </div>
             </div>
 
-            <form onSubmit={handleSave} className="space-y-4 text-xs">
-              {/* Status Toko Toggle */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-                  Status Operasional Toko
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsOpen(true)}
-                    className={`p-2.5 rounded-xl border text-center font-bold transition-all ${
-                      isOpen
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500/20"
-                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
-                    }`}
-                  >
-                    Toko Buka
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsOpen(false)}
-                    className={`p-2.5 rounded-xl border text-center font-bold transition-all ${
-                      !isOpen
-                        ? "border-rose-600 bg-rose-50 text-rose-800 ring-2 ring-rose-500/20"
-                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
-                    }`}
-                  >
-                    Toko Libur / Tutup
-                  </button>
-                </div>
-              </div>
+            {/* Max Capacity */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                Batas Kapasitas Maksimal Servis (Unit)
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={50}
+                required
+                value={maxCapacity}
+                onChange={(e) => setMaxCapacity(Number(e.target.value))}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 font-mono font-bold"
+              />
+              <span className="text-[10px] text-slate-400 mt-1 block">
+                Saat ini sudah ada <strong>{editingSlot.booked} unit</strong> terbooking pada tanggal ini.
+              </span>
+            </div>
 
-              {/* Max Capacity */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Batas Kapasitas Maksimal Servis (Unit)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={50}
-                  required
-                  value={maxCapacity}
-                  onChange={(e) => setMaxCapacity(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 font-mono font-bold"
-                />
-                <span className="text-[10px] text-slate-400 mt-1 block">
-                  Saat ini sudah ada <strong>{editingSlot.booked} unit</strong> terbooking pada tanggal ini.
-                </span>
-              </div>
+            {/* Notes */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                Catatan Tambahan (Opsional)
+              </label>
+              <input
+                type="text"
+                placeholder="Contoh: Toko libur - acara keluarga / Buka setengah hari..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+              />
+            </div>
 
-              {/* Notes */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Catatan Tambahan (Opsional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="Contoh: Toko libur - acara keluarga / Buka setengah hari..."
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => setEditingSlot(null)}
-                  className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold transition-colors"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold transition-all shadow-xs flex items-center gap-1.5 disabled:opacity-50"
-                >
-                  {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>Simpan Perubahan</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => setEditingSlot(null)}
+                className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold transition-all shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+              >
+                {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>Simpan Perubahan</span>
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </div>
   );

@@ -9,6 +9,7 @@ import {
   CalendarDays,
   ReceiptText,
   MessageSquare,
+  UserCog,
   Laptop,
   LogOut,
   ExternalLink,
@@ -31,6 +32,7 @@ export function AdminSidebar({
     { href: "/admin/slots", label: "Kuota & Kalender Toko", icon: CalendarDays },
     { href: "/admin/transaksi", label: "Rekap Keuangan", icon: ReceiptText },
     { href: "/admin/whatsapp-logs", label: "Log Notifikasi WA", icon: MessageSquare },
+    { href: "/admin/profil", label: "Profil & Password", icon: UserCog },
   ];
 
   return (

@@ -22,9 +22,11 @@ type PaymentProps = {
   invoiceNumber: string;
   amount: number;
   qrDataUrlString: string | null;
+  qrisUrl?: string | null;
   qrisString?: string | null;
   expiresAt: string | null;
-  isSimulation: boolean;
+  canSimulate: boolean;
+  isMidtransSandbox: boolean;
   laptopName: string;
 };
 
@@ -33,9 +35,11 @@ export function PaymentView({
   invoiceNumber,
   amount,
   qrDataUrlString,
+  qrisUrl,
   qrisString,
   expiresAt,
-  isSimulation,
+  canSimulate,
+  isMidtransSandbox,
   laptopName,
 }: PaymentProps) {
   const router = useRouter();
@@ -46,11 +50,13 @@ export function PaymentView({
   const [checking, setChecking] = useState(false);
   const [simulating, setSimulating] = useState(false);
 
-  function copyQrisText() {
-    if (!qrisString) return;
-    navigator.clipboard.writeText(qrisString);
+  const simulatorPayload = qrisUrl ?? qrisString;
+
+  function copySimulatorPayload() {
+    if (!simulatorPayload) return;
+    navigator.clipboard.writeText(simulatorPayload);
     setCopiedQr(true);
-    toast.success("Kode QRIS berhasil disalin!");
+    toast.success(qrisUrl ? "URL QR Code disalin untuk Simulator!" : "Kode QRIS disalin!");
     setTimeout(() => setCopiedQr(false), 2500);
   }
 
@@ -146,7 +152,7 @@ export function PaymentView({
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       {/* Banner Simulation Info */}
-      {isSimulation && (
+      {canSimulate && (
         <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-5 h-5 text-amber-600 shrink-0" />
@@ -269,8 +275,8 @@ export function PaymentView({
                   arahkan kamera ke kode di atas.
                 </p>
 
-                {/* Sandbox Helper (Agar tidak error unparsable saat scan layar) */}
-                {!isSimulation && qrisString && (
+                {/* Sandbox Helper (Gunakan QR Code Image URL pada menu QRIS Simulator, bukan Deeplink) */}
+                {isMidtransSandbox && simulatorPayload && (
                   <div className="mt-4 p-4 rounded-2xl bg-sky-50/90 border border-sky-200 text-left space-y-2.5 shadow-xs max-w-md mx-auto">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-sky-950 flex items-center gap-1.5">
@@ -278,7 +284,7 @@ export function PaymentView({
                         <span>Pengujian Sandbox (Midtrans Simulator)</span>
                       </span>
                       <a
-                        href="https://simulator.sandbox.midtrans.com/qris/index"
+                        href="https://simulator.sandbox.midtrans.com/v2/qris/index"
                         target="_blank"
                         rel="noreferrer"
                         className="text-[11px] font-bold text-sky-600 hover:text-sky-800 underline"
@@ -287,15 +293,23 @@ export function PaymentView({
                       </a>
                     </div>
                     <p className="text-[11px] text-slate-600 leading-relaxed">
-                      Kamera laptop/webcam sering buram saat scan layar (menghasilkan <em>unparsable</em>). Anda dapat langsung menyalin kode QRIS di bawah lalu tempelkan ke kolom Simulator Midtrans:
+                      {qrisUrl
+                        ? "Salin URL gambar QRIS di bawah, lalu tempel pada menu QRIS (bukan Deeplink) di Simulator Midtrans -> klik Scan QR -> Pay:"
+                        : "Salin kode QRIS di bawah untuk ditempel pada Simulator QRIS Midtrans:"}
                     </p>
                     <button
                       type="button"
-                      onClick={copyQrisText}
+                      onClick={copySimulatorPayload}
                       className="w-full py-2 px-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-2xs"
                     >
                       <Copy className="w-3.5 h-3.5 text-sky-600" />
-                      <span>{copiedQr ? "Kode QRIS Berhasil Disalin!" : "Salin Kode QRIS String"}</span>
+                      <span>
+                        {copiedQr
+                          ? "Berhasil Disalin!"
+                          : qrisUrl
+                            ? "Salin URL QR Code (untuk Simulator)"
+                            : "Salin Kode QRIS String"}
+                      </span>
                     </button>
                   </div>
                 )}
@@ -321,7 +335,7 @@ export function PaymentView({
                 <span>{checking ? "Memeriksa Status..." : "Saya Sudah Bayar (Cek Status)"}</span>
               </button>
 
-              {isSimulation && (
+              {canSimulate && (
                 <button
                   type="button"
                   onClick={simulatePayment}

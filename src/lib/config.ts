@@ -27,5 +27,8 @@ export const config = {
 export const isPaymentSimulation = () =>
   process.env.NODE_ENV !== "production" && !config.midtrans.serverKey;
 
+export const isSandboxSimulationAllowed = () =>
+  process.env.NODE_ENV !== "production" && !config.midtrans.isProduction;
+
 export const isWhatsappSimulation = () =>
   process.env.NODE_ENV !== "production" && !config.fonnteToken;

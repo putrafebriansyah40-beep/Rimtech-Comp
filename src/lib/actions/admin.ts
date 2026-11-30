@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import bcrypt from "bcryptjs";
 import { signOut } from "@/auth";
 import { requireAdmin } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { isoToDate } from "@/lib/dates";
+import { normalizePhone } from "@/lib/utils";
 import {
   confirmBooking,
   rejectBooking,
@@ -13,7 +15,14 @@ import {
   cancelBooking,
 } from "@/lib/services/booking";
 import { resendWhatsappLog } from "@/lib/services/whatsapp";
-import { progressSchema, rejectSchema, settlementSchema, slotSchema } from "@/lib/validations";
+import {
+  progressSchema,
+  rejectSchema,
+  settlementSchema,
+  slotSchema,
+  updateProfileSchema,
+  changePasswordSchema,
+} from "@/lib/validations";
 
 export async function adminLogoutAction() {
   await signOut({ redirectTo: "/admin/login" });
@@ -158,5 +167,60 @@ export async function resendWhatsappAction(logId: number) {
     return { success: ok, error: ok ? undefined : "Gagal mengirim WhatsApp" };
   } catch (err: unknown) {
     return { success: false, error: err instanceof Error ? err.message : "Gagal kirim ulang WA" };
+  }
+}
+
+export async function updateProfileAction(data: { name: string; phoneNumber?: string }) {
+  const admin = await requireAdmin();
+  const parsed = updateProfileSchema.safeParse(data);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message ?? "Data profil tidak valid" };
+  }
+  try {
+    await prisma.user.update({
+      where: { id: admin.id },
+      data: {
+        name: parsed.data.name,
+        phoneNumber: parsed.data.phoneNumber ? normalizePhone(parsed.data.phoneNumber) : null,
+      },
+    });
+    revalidatePath("/admin", "layout");
+    revalidatePath("/admin/profil");
+    return { success: true };
+  } catch (err: unknown) {
+    return { success: false, error: err instanceof Error ? err.message : "Gagal memperbarui profil" };
+  }
+}
+
+export async function changePasswordAction(data: {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}) {
+  const admin = await requireAdmin();
+  const parsed = changePasswordSchema.safeParse(data);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message ?? "Input password tidak valid" };
+  }
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: admin.id },
+      select: { id: true, passwordHash: true },
+    });
+    if (!user) {
+      return { success: false, error: "Akun tidak ditemukan" };
+    }
+    const valid = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash);
+    if (!valid) {
+      return { success: false, error: "Password saat ini salah" };
+    }
+    const passwordHash = await bcrypt.hash(parsed.data.newPassword, 10);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash },
+    });
+    return { success: true };
+  } catch (err: unknown) {
+    return { success: false, error: err instanceof Error ? err.message : "Gagal mengubah password" };
   }
 }
