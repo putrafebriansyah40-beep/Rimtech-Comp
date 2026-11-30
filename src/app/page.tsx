@@ -373,7 +373,15 @@ export default function HomePage() {
                     <MapPin style={{ width: "1rem", height: "1rem", color: "#38bdf8", flexShrink: 0, marginTop: "0.125rem" }} />
                     <div>
                       <strong style={{ color: "#ffffff", display: "block" }}>Alamat Toko:</strong>
-                      <span>{STORE.address}</span>
+                      <span style={{ display: "block" }}>{STORE.address}</span>
+                      <a
+                        href={STORE.mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ color: "#38bdf8", fontSize: "0.75rem", fontWeight: 600, display: "inline-block", marginTop: "0.25rem", textDecoration: "underline" }}
+                      >
+                        Buka di Google Maps
+                      </a>
                     </div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>

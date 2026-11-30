@@ -50,7 +50,17 @@ export function Footer() {
             <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem", fontSize: "0.8125rem" }}>
               <div style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem" }}>
                 <MapPin style={{ width: "1rem", height: "1rem", color: "var(--primary)", flexShrink: 0, marginTop: "0.125rem" }} />
-                <span>{STORE.address}</span>
+                <div>
+                  <span style={{ display: "block", lineHeight: 1.5 }}>{STORE.address}</span>
+                  <a
+                    href={STORE.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: "#38bdf8", fontSize: "0.75rem", fontWeight: 600, display: "inline-block", marginTop: "0.25rem", textDecoration: "underline" }}
+                  >
+                    Buka di Google Maps
+                  </a>
+                </div>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <Clock style={{ width: "1rem", height: "1rem", color: "var(--primary)", flexShrink: 0 }} />

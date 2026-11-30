@@ -55,8 +55,12 @@ export function Navbar() {
               <span className="hidden sm:inline">Jam Operasional: </span>
               <span>{STORE.hours}</span>
             </span>
-            <span className="hidden sm:flex" style={{ alignItems: "center", gap: "0.375rem" }}>
-              <MapPin style={{ width: "0.875rem", height: "0.875rem", color: "var(--primary)" }} />
+            <span
+              className="hidden sm:flex"
+              title={STORE.address}
+              style={{ alignItems: "center", gap: "0.375rem", minWidth: 0, maxWidth: "460px" }}
+            >
+              <MapPin style={{ width: "0.875rem", height: "0.875rem", color: "var(--primary)", flexShrink: 0 }} />
               <span className="line-clamp-1">{STORE.address}</span>
             </span>
           </div>
