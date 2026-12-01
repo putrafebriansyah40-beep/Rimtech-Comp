@@ -13,7 +13,6 @@ import {
   ArrowLeft,
   KeyRound,
   CheckCircle2,
-  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -436,7 +435,6 @@ export default function AdminLoginPage() {
                   e.currentTarget.style.color = "#7dd3fc";
                 }}
               >
-                <Sparkles style={{ width: "0.75rem", height: "0.75rem" }} />
                 <span>admin / admin123 (Isi Otomatis)</span>
               </button>
             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -11,11 +11,10 @@ import {
   RefreshCw,
   Copy,
   Check,
-  Sparkles,
   Laptop,
 } from "lucide-react";
 import { toast } from "sonner";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiah, classifyBookingPayment } from "@/lib/utils";
 
 type PaymentProps = {
   bookingCode: string;
@@ -60,22 +59,47 @@ export function PaymentView({
     setTimeout(() => setCopiedQr(false), 2500);
   }
 
+  const applyStatusResponse = useCallback(
+    (data: { bookingStatus?: string; paymentStatus?: string | null }) => {
+      if (!data.bookingStatus) return false;
+      const flowState = classifyBookingPayment(data.bookingStatus, data.paymentStatus);
+      if (flowState === "PAID") {
+        toast.success("Pembayaran terverifikasi!");
+        router.push(`/booking/${bookingCode}/sukses`);
+        return true;
+      }
+      if (flowState === "CLOSED") {
+        setIsExpired(true);
+        setTimeLeft("00:00");
+        toast.error("Batas waktu pembayaran telah habis atau pesanan dibatalkan.");
+        return true;
+      }
+      return false;
+    },
+    [bookingCode, router],
+  );
+
   // Countdown timer
   useEffect(() => {
     if (!expiresAt) return;
     const target = new Date(expiresAt).getTime();
 
-    const interval = setInterval(() => {
+    const tick = () => {
       const diff = target - Date.now();
       if (diff <= 0) {
         setTimeLeft("00:00");
         setIsExpired(true);
-        clearInterval(interval);
-      } else {
-        const m = Math.floor(diff / 60000);
-        const s = Math.floor((diff % 60000) / 1000);
-        setTimeLeft(`${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`);
+        return false;
       }
+      const m = Math.floor(diff / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      setTimeLeft(`${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`);
+      return true;
+    };
+
+    if (!tick()) return;
+    const interval = setInterval(() => {
+      if (!tick()) clearInterval(interval);
     }, 1000);
 
     return () => clearInterval(interval);
@@ -90,27 +114,21 @@ export function PaymentView({
         const res = await fetch(`/api/booking/${bookingCode}/status`);
         if (!res.ok) return;
         const data = await res.json();
-        if (data.paymentStatus === "SETTLEMENT" || data.bookingStatus !== "MENUNGGU_PEMBAYARAN") {
-          toast.success("Pembayaran terverifikasi!");
-          router.push(`/booking/${bookingCode}/sukses`);
-        }
+        applyStatusResponse(data);
       } catch {
         // quiet error during poll
       }
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [bookingCode, isExpired, router]);
+  }, [bookingCode, isExpired, applyStatusResponse]);
 
   async function checkManual() {
     setChecking(true);
     try {
       const res = await fetch(`/api/booking/${bookingCode}/status`);
       const data = await res.json();
-      if (data.paymentStatus === "SETTLEMENT" || data.bookingStatus !== "MENUNGGU_PEMBAYARAN") {
-        toast.success("Pembayaran terverifikasi!");
-        router.push(`/booking/${bookingCode}/sukses`);
-      } else {
+      if (!applyStatusResponse(data)) {
         toast.info("Pembayaran belum terdeteksi. Silakan selesaikan scan di e-wallet Anda.");
       }
     } catch {
@@ -133,6 +151,10 @@ export function PaymentView({
         router.push(`/booking/${bookingCode}/sukses`);
       } else {
         const d = await res.json();
+        if (res.status === 410) {
+          setIsExpired(true);
+          setTimeLeft("00:00");
+        }
         toast.error(d.error || "Simulasi gagal");
       }
     } catch {
@@ -151,27 +173,6 @@ export function PaymentView({
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      {/* Banner Simulation Info */}
-      {canSimulate && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
-          <div className="flex items-center gap-2.5">
-            <Sparkles className="w-5 h-5 text-amber-600 shrink-0" />
-            <div className="text-xs">
-              <strong className="font-semibold block text-amber-950">Mode Sandbox / Pengujian Aktif</strong>
-              <span>Anda dapat langsung menyelesaikan pembayaran dengan menekan tombol simulasi di bawah.</span>
-            </div>
-          </div>
-          <button
-            type="button"
-            disabled={simulating || isExpired}
-            onClick={simulatePayment}
-            className="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs transition-all shadow-xs shrink-0 disabled:opacity-50"
-          >
-            {simulating ? "Memproses..." : "⚡ Bayar Sekarang (Simulasi)"}
-          </button>
-        </div>
-      )}
-
       {/* Main Payment Card */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-md overflow-hidden">
         {/* Header */}
@@ -279,9 +280,8 @@ export function PaymentView({
                 {isMidtransSandbox && simulatorPayload && (
                   <div className="mt-4 p-4 rounded-2xl bg-sky-50/90 border border-sky-200 text-left space-y-2.5 shadow-xs max-w-md mx-auto">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-sky-950 flex items-center gap-1.5">
-                        <Sparkles className="w-4 h-4 text-sky-600" />
-                        <span>Pengujian Sandbox (Midtrans Simulator)</span>
+                      <span className="font-bold text-sky-950">
+                        Pengujian Sandbox (Midtrans Simulator)
                       </span>
                       <a
                         href="https://simulator.sandbox.midtrans.com/v2/qris/index"

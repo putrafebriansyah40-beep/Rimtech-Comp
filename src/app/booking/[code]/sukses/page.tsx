@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   CheckCircle2,
   Calendar,
@@ -13,7 +13,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { getBookingByCode } from "@/lib/services/booking";
 import { formatDateID, dateToTime } from "@/lib/dates";
-import { formatRupiah, toNumber, maskName, maskPhone } from "@/lib/utils";
+import { formatRupiah, toNumber, maskName, maskPhone, classifyBookingPayment } from "@/lib/utils";
 import { STORE } from "@/lib/constants";
 import { BookingBadge } from "@/components/ui/status-badge";
 
@@ -31,6 +31,13 @@ export default async function BookingSuccessPage({
   if (!booking) notFound();
 
   const dp = booking.payments.find((p) => p.paymentType === "DP_QRIS");
+  const flowState = classifyBookingPayment(booking.bookingStatus, dp?.paymentStatus);
+  if (flowState === "PENDING") {
+    redirect(`/booking/${booking.bookingCode}/bayar`);
+  }
+  if (flowState === "CLOSED") {
+    redirect(`/lacak/${booking.bookingCode}`);
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50">

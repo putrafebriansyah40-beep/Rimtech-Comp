@@ -88,9 +88,19 @@ export default async function AdminWhatsappLogsPage() {
                         </span>
                       </td>
                       <td className="py-3.5 px-4 max-w-md">
-                        <p className="text-[11px] text-slate-600 line-clamp-2 bg-slate-50 p-2 rounded-lg border border-slate-100">
+                        <div
+                          className="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100"
+                          style={{
+                            maxHeight: "6rem",
+                            minWidth: "260px",
+                            overflowY: "auto",
+                            whiteSpace: "pre-wrap",
+                            wordBreak: "break-word",
+                            lineHeight: 1.5,
+                          }}
+                        >
                           {log.messageBody}
-                        </p>
+                        </div>
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <WhatsappBadge status={log.status} />

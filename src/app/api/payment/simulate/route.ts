@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isSandboxSimulationAllowed } from "@/lib/config";
 import { prisma } from "@/lib/prisma";
-import { markPaymentSettled } from "@/lib/services/booking";
+import { markPaymentClosed, markPaymentSettled } from "@/lib/services/booking";
 
 /**
  * POST /api/payment/simulate - HANYA aktif pada mode non-production (dev/sandbox lokal).
@@ -20,11 +20,21 @@ export async function POST(req: Request) {
     where: {
       paymentType: "DP_QRIS",
       paymentStatus: "PENDING",
-      booking: { bookingCode: parsed.data.bookingCode },
+      booking: {
+        bookingCode: parsed.data.bookingCode,
+        bookingStatus: "MENUNGGU_PEMBAYARAN",
+      },
     },
   });
   if (!payment?.gatewayOrderId) {
     return NextResponse.json({ error: "Tagihan tidak ditemukan / sudah diproses" }, { status: 404 });
+  }
+  if (payment.expiresAt && payment.expiresAt.getTime() < Date.now()) {
+    await markPaymentClosed(payment.gatewayOrderId, "EXPIRED");
+    return NextResponse.json(
+      { error: "Batas waktu pembayaran telah habis dan pesanan dibatalkan." },
+      { status: 410 },
+    );
   }
 
   await markPaymentSettled(payment.gatewayOrderId);

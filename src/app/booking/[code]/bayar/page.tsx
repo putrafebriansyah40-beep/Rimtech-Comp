@@ -6,7 +6,7 @@ import { PaymentView } from "@/components/payment-view";
 import { getBookingByCode } from "@/lib/services/booking";
 import { qrDataUrl } from "@/lib/services/payment";
 import { config, isSandboxSimulationAllowed } from "@/lib/config";
-import { toNumber } from "@/lib/utils";
+import { toNumber, classifyBookingPayment } from "@/lib/utils";
 
 export const metadata = {
   title: "Pembayaran DP QRIS - RimTech Comp",
@@ -14,18 +14,24 @@ export const metadata = {
 
 export default async function BookingPaymentPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ code: string }>;
+  searchParams: Promise<{ sandbox?: string }>;
 }) {
-  const { code } = await params;
+  const [{ code }, { sandbox }] = await Promise.all([params, searchParams]);
   const booking = await getBookingByCode(code);
 
   if (!booking) notFound();
 
-  // Jika sudah terbayar, langsung arahkan ke sukses
+  // Arahkan sesuai status sebenarnya: PAID ke /sukses, DIBATALKAN/DITOLAK/EXPIRED ke /lacak
   const dpPayment = booking.payments.find((p) => p.paymentType === "DP_QRIS");
-  if (dpPayment?.paymentStatus === "SETTLEMENT" || booking.bookingStatus !== "MENUNGGU_PEMBAYARAN") {
+  const flowState = classifyBookingPayment(booking.bookingStatus, dpPayment?.paymentStatus);
+  if (flowState === "PAID") {
     redirect(`/booking/${code}/sukses`);
+  }
+  if (flowState === "CLOSED") {
+    redirect(`/lacak/${code}`);
   }
 
   // Siapkan QR Code data URL
@@ -53,7 +59,9 @@ export default async function BookingPaymentPage({
             qrisString={dpPayment?.qrisString ?? null}
             expiresAt={dpPayment?.expiresAt ? dpPayment.expiresAt.toISOString() : null}
             canSimulate={isSandboxSimulationAllowed()}
-            isMidtransSandbox={Boolean(config.midtrans.serverKey) && !config.midtrans.isProduction}
+            isMidtransSandbox={
+              Boolean(config.midtrans.serverKey) && !config.midtrans.isProduction && sandbox === "1"
+            }
             laptopName={`${booking.laptopBrand} ${booking.laptopModel}`}
           />
         </div>

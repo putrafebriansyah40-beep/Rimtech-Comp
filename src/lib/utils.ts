@@ -52,3 +52,22 @@ export function initials(name: string) {
     .map((s) => s[0]?.toUpperCase())
     .join("");
 }
+
+export type PaymentFlowState = "PAID" | "PENDING" | "CLOSED";
+
+/** Klasifikasi status alur DP agar booking DIBATALKAN/DITOLAK/EXPIRED tidak dianggap sukses bayar */
+export function classifyBookingPayment(
+  bookingStatus: string,
+  dpPaymentStatus?: string | null,
+): PaymentFlowState {
+  if (bookingStatus === "DIBATALKAN" || bookingStatus === "DITOLAK") {
+    return "CLOSED";
+  }
+  if (dpPaymentStatus === "EXPIRED" || dpPaymentStatus === "FAILED") {
+    return "CLOSED";
+  }
+  if (dpPaymentStatus === "SETTLEMENT" || bookingStatus !== "MENUNGGU_PEMBAYARAN") {
+    return "PAID";
+  }
+  return "PENDING";
+}
