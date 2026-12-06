@@ -85,3 +85,26 @@ export function formatDateTimeWIB(value: Date | string) {
 export function compactTodayWIB(): string {
   return todayISO().replaceAll("-", "");
 }
+
+/** Awal jendela 7 hari terakhir (termasuk hari ini) dalam UTC Date berdasarkan pukul 00:00 WIB */
+export function getWeekStartWIB(baseIso = todayISO()): Date {
+  const startIso = addDaysISO(baseIso, -6);
+  return new Date(`${startIso}T00:00:00+07:00`);
+}
+
+/** Rentang minggu kalender (Senin 00:00 WIB s.d. Senin berikutnya 00:00 WIB) untuk N minggu ke belakang */
+export function getCalendarWeekRangeWIB(weeksAgo = 0, baseIso = todayISO()) {
+  const safeWeeks = Math.max(0, Math.floor(weeksAgo));
+  const dow = weekdayOf(baseIso);
+  const daysSinceMonday = (dow + 6) % 7;
+  const thisMondayIso = addDaysISO(baseIso, -daysSinceMonday);
+  const startIso = addDaysISO(thisMondayIso, -safeWeeks * 7);
+  const endIso = addDaysISO(startIso, 6);
+  const nextMondayIso = addDaysISO(startIso, 7);
+  return {
+    startIso,
+    endIso,
+    start: new Date(`${startIso}T00:00:00+07:00`),
+    endExclusive: new Date(`${nextMondayIso}T00:00:00+07:00`),
+  };
+}

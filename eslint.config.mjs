@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     ".agents/**",
     "scrollcraft/**",
+    ".e2e/**",
   ]),
 ]);
 

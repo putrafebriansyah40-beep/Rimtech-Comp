@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { updateProfileSchema, changePasswordSchema } from "../src/lib/validations";
 import { maskName, maskPhone, normalizePhone, classifyBookingPayment } from "../src/lib/utils";
+import { getWeekStartWIB, getCalendarWeekRangeWIB } from "../src/lib/dates";
+import { buildFinancialReportPdf } from "../src/lib/pdf-report";
 
 test("updateProfileSchema memvalidasi nama tampilan dan nomor WhatsApp opsional", () => {
   assert.equal(updateProfileSchema.safeParse({ name: "Teknisi Utama", phoneNumber: "" }).success, true);
@@ -78,4 +80,60 @@ test("classifyBookingPayment mencegah booking DIBATALKAN atau EXPIRED dianggap l
   assert.equal(classifyBookingPayment("MENUNGGU_PEMBAYARAN", "PENDING"), "PENDING");
   assert.equal(classifyBookingPayment("MENUNGGU_KONFIRMASI", "SETTLEMENT"), "PAID");
   assert.equal(classifyBookingPayment("DIKONFIRMASI", "SETTLEMENT"), "PAID");
+});
+
+test("getWeekStartWIB menghitung batas awal 7 hari terakhir tepat pukul 00:00 WIB", () => {
+  const start = getWeekStartWIB("2026-12-06");
+  // 2026-11-30 00:00:00 WIB = 2026-11-29 17:00:00 UTC
+  assert.equal(start.toISOString(), "2026-11-29T17:00:00.000Z");
+});
+
+test("getCalendarWeekRangeWIB menghitung minggu berjalan dan N minggu ke belakang (Senin-Minggu)", () => {
+  const w0 = getCalendarWeekRangeWIB(0, "2026-12-06");
+  assert.equal(w0.startIso, "2026-11-30");
+  assert.equal(w0.endIso, "2026-12-06");
+
+  const w2 = getCalendarWeekRangeWIB(2, "2026-12-06");
+  assert.equal(w2.startIso, "2026-11-16");
+  assert.equal(w2.endIso, "2026-11-22");
+  assert.equal(w2.start.toISOString(), "2026-11-15T17:00:00.000Z");
+  assert.equal(w2.endExclusive.toISOString(), "2026-11-22T17:00:00.000Z");
+});
+
+test("buildFinancialReportPdf menghasilkan PDF 1.4 valid dengan xref akurat dan multi-halaman", () => {
+  const rows = Array.from({ length: 35 }, (_, i) => ({
+    invoiceNumber: `INV-20261206-${String(i + 1).padStart(3, "0")}`,
+    paymentTypeLabel: i % 2 === 0 ? "Uang Muka (DP)" : "Pelunasan Offline",
+    bookingCode: `RMC-20261206-${String(i + 1).padStart(3, "0")}`,
+    customerName: `Pelanggan Uji ${i + 1}`,
+    paymentMethod: i % 2 === 0 ? "QRIS" : "CASH",
+    amountText: "Rp 50.000",
+    timeText: "6 Des 2026, 10.00",
+  }));
+
+  const bytes = buildFinancialReportPdf({
+    storeName: "RimTech Comp",
+    storeAddress: "Jl. Raya Cupak Tangah No.54, Padang",
+    periodLabel: "7 Hari Terakhir (30 Nov 2026 - 6 Des 2026)",
+    typeFilterLabel: "Semua Tipe",
+    printedAtText: "6 Des 2026, 23.30 WIB",
+    totalOmzetText: "Rp 1.750.000",
+    totalDpText: "Rp 900.000",
+    totalPelunasanText: "Rp 850.000",
+    filteredTotalText: "Rp 1.750.000",
+    rows,
+  });
+
+  const text = Buffer.from(bytes).toString("latin1");
+  assert.equal(text.startsWith("%PDF-1.4\n"), true);
+  assert.equal(text.trimEnd().endsWith("%%EOF"), true);
+  assert.equal(text.includes("INV-20261206-001"), true);
+  assert.equal(text.includes("INV-20261206-035"), true);
+  assert.equal(text.includes("Halaman 2 dari 2"), true);
+
+  // Verifikasi offset startxref tepat menunjuk ke "xref"
+  const m = text.match(/startxref\n(\d+)\n%%EOF/);
+  assert.ok(m);
+  const xrefOffset = Number(m[1]);
+  assert.equal(text.slice(xrefOffset, xrefOffset + 4), "xref");
 });

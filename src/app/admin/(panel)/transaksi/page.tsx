@@ -2,28 +2,89 @@ import React from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { AdminHeader } from "@/components/admin/header";
+import { ExportTransaksiPdfButton } from "@/components/admin/export-transaksi-pdf";
+import {
+  TransaksiPeriodFilter,
+  type WeekOption,
+} from "@/components/admin/transaksi-period-filter";
 import { formatRupiah, toNumber } from "@/lib/utils";
-import { formatDateTimeWIB } from "@/lib/dates";
+import { STORE } from "@/lib/constants";
+import {
+  formatDateID,
+  formatDateTimeWIB,
+  getCalendarWeekRangeWIB,
+  todayISO,
+} from "@/lib/dates";
 import { DollarSign, CreditCard, Wallet, ArrowUpRight } from "lucide-react";
 import type { Prisma, PaymentType } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
+const MAX_WEEKS_BACK = 24;
+
 type PageProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
+function buildTransaksiUrl(type: string, week: number | null) {
+  const params = new URLSearchParams();
+  if (type && type !== "ALL") params.set("type", type);
+  if (week !== null) params.set("week", String(week));
+  const qs = params.toString();
+  return qs ? `/admin/transaksi?${qs}` : "/admin/transaksi";
+}
+
+function parseSelectedWeek(
+  weekParam: string | string[] | undefined,
+  rangeParam: string | string[] | undefined,
+): number | null {
+  if (typeof weekParam === "string" && /^\d+$/.test(weekParam)) {
+    const n = Number(weekParam);
+    if (n >= 0 && n <= MAX_WEEKS_BACK) return n;
+  }
+  if (rangeParam === "7d") return 0;
+  return null;
+}
+
 export default async function AdminTransaksiPage(props: PageProps) {
   const searchParams = await props.searchParams;
-  const type = typeof searchParams.type === "string" ? searchParams.type : undefined;
+  const type = typeof searchParams.type === "string" ? searchParams.type : "ALL";
+  const selectedWeek = parseSelectedWeek(searchParams.week, searchParams.range);
 
   const filterType =
     type === "DP_QRIS" || type === "PELUNASAN_OFFLINE"
       ? (type as PaymentType)
       : undefined;
 
+  const today = todayISO();
+  const weekOptions: WeekOption[] = Array.from({ length: MAX_WEEKS_BACK + 1 }, (_, i) => {
+    const r = getCalendarWeekRangeWIB(i, today);
+    const startText = formatDateID(r.startIso, { day: "numeric", month: "short" });
+    const endText = formatDateID(r.endIso, { day: "numeric", month: "short", year: "numeric" });
+    const prefix = i === 0 ? "Minggu Ini" : `${i} Minggu Lalu`;
+    return {
+      value: i,
+      label: `${prefix} (${startText} - ${endText})`,
+    };
+  });
+
+  const activeWeekRange = selectedWeek !== null ? getCalendarWeekRangeWIB(selectedWeek, today) : null;
+
+  const periodFilter: Prisma.PaymentWhereInput = activeWeekRange
+    ? {
+        OR: [
+          { transactionTime: { gte: activeWeekRange.start, lt: activeWeekRange.endExclusive } },
+          {
+            transactionTime: null,
+            createdAt: { gte: activeWeekRange.start, lt: activeWeekRange.endExclusive },
+          },
+        ],
+      }
+    : {};
+
   const whereClause: Prisma.PaymentWhereInput = {
     paymentStatus: "SETTLEMENT",
+    ...periodFilter,
     ...(filterType ? { paymentType: filterType } : {}),
   };
 
@@ -34,12 +95,12 @@ export default async function AdminTransaksiPage(props: PageProps) {
         include: { customer: true },
       },
     },
-    orderBy: { transactionTime: "desc" },
+    orderBy: [{ transactionTime: "desc" }, { createdAt: "desc" }],
   });
 
-  // Calculate totals
-  const allSettled = await prisma.payment.findMany({
-    where: { paymentStatus: "SETTLEMENT" },
+  // Ringkasan 3 kartu mengikuti periode mingguan atau semua waktu yang dipilih
+  const settledInPeriod = await prisma.payment.findMany({
+    where: { paymentStatus: "SETTLEMENT", ...periodFilter },
     select: { paymentType: true, amount: true },
   });
 
@@ -47,18 +108,71 @@ export default async function AdminTransaksiPage(props: PageProps) {
   let totalDp = 0;
   let totalPelunasan = 0;
 
-  for (const p of allSettled) {
+  for (const p of settledInPeriod) {
     const val = toNumber(p.amount);
     totalOmzet += val;
     if (p.paymentType === "DP_QRIS") totalDp += val;
     if (p.paymentType === "PELUNASAN_OFFLINE") totalPelunasan += val;
   }
 
+  let filteredTotal = 0;
+  for (const p of payments) {
+    filteredTotal += toNumber(p.amount);
+  }
+
+  const periodLabel =
+    selectedWeek !== null
+      ? weekOptions[selectedWeek]?.label ?? "Minggu Terpilih"
+      : "Semua Waktu";
+
+  const typeFilterLabel =
+    filterType === "DP_QRIS"
+      ? "Hanya DP QRIS"
+      : filterType === "PELUNASAN_OFFLINE"
+        ? "Hanya Pelunasan Toko"
+        : "Semua Tipe";
+
+  const reportData = {
+    storeName: STORE.name,
+    storeAddress: STORE.address,
+    periodLabel,
+    typeFilterLabel,
+    printedAtText: `${formatDateTimeWIB(new Date())} WIB`,
+    totalOmzetText: formatRupiah(totalOmzet),
+    totalDpText: formatRupiah(totalDp),
+    totalPelunasanText: formatRupiah(totalPelunasan),
+    filteredTotalText: formatRupiah(filteredTotal),
+    rows: payments.map((p) => ({
+      invoiceNumber: p.invoiceNumber,
+      paymentTypeLabel: p.paymentType === "DP_QRIS" ? "Uang Muka (DP)" : "Pelunasan Offline",
+      bookingCode: p.booking.bookingCode,
+      customerName: p.booking.customer.fullName,
+      paymentMethod: p.paymentMethod ?? "-",
+      amountText: formatRupiah(toNumber(p.amount)),
+      timeText: p.transactionTime ? formatDateTimeWIB(p.transactionTime) : "-",
+    })),
+  };
+
+  const pdfFileName = activeWeekRange
+    ? `Rekap-Keuangan-RimTech-${activeWeekRange.startIso}_sd_${activeWeekRange.endIso}.pdf`
+    : `Rekap-Keuangan-RimTech-Semua-${today}.pdf`;
+
   return (
     <div className="flex flex-col flex-1">
       <AdminHeader title="Rekapitulasi Keuangan & Transaksi (FR-13)" />
 
       <main className="p-6 sm:p-8 space-y-6">
+        {/* Period Filter Bar + Convert to PDF */}
+        <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <TransaksiPeriodFilter
+            selectedWeek={selectedWeek}
+            activeType={type}
+            options={weekOptions}
+          />
+
+          <ExportTransaksiPdfButton report={reportData} fileName={pdfFileName} />
+        </div>
+
         {/* 3 Metric Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between">
@@ -67,7 +181,9 @@ export default async function AdminTransaksiPage(props: PageProps) {
               <span className="text-2xl font-extrabold text-slate-900 mt-1 block font-mono">
                 {formatRupiah(totalOmzet)}
               </span>
-              <span className="text-[11px] text-slate-400 mt-0.5 block">Akumulasi seluruh transaksi</span>
+              <span className="text-[11px] text-slate-400 mt-0.5 block">
+                {selectedWeek !== null ? periodLabel : "Akumulasi seluruh transaksi"}
+              </span>
             </div>
             <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
               <DollarSign className="w-6 h-6" />
@@ -103,13 +219,18 @@ export default async function AdminTransaksiPage(props: PageProps) {
 
         {/* Transactions Table */}
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
-          <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-4">
-            <h3 className="font-bold text-slate-900 text-sm">Daftar Transaksi Terverifikasi (Settled)</h3>
+          <div className="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 className="font-bold text-slate-900 text-sm">Daftar Transaksi Terverifikasi (Settled)</h3>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                {periodLabel} • {payments.length} transaksi ({formatRupiah(filteredTotal)})
+              </p>
+            </div>
 
-            {/* Filter buttons */}
-            <div className="flex items-center gap-1">
+            {/* Type Filter buttons */}
+            <div className="flex flex-wrap items-center gap-1">
               <Link
-                href="/admin/transaksi"
+                href={buildTransaksiUrl("ALL", selectedWeek)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
                   !type || type === "ALL" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
                 }`}
@@ -117,7 +238,7 @@ export default async function AdminTransaksiPage(props: PageProps) {
                 Semua
               </Link>
               <Link
-                href="/admin/transaksi?type=DP_QRIS"
+                href={buildTransaksiUrl("DP_QRIS", selectedWeek)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
                   type === "DP_QRIS" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
                 }`}
@@ -125,7 +246,7 @@ export default async function AdminTransaksiPage(props: PageProps) {
                 Hanya DP QRIS
               </Link>
               <Link
-                href="/admin/transaksi?type=PELUNASAN_OFFLINE"
+                href={buildTransaksiUrl("PELUNASAN_OFFLINE", selectedWeek)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
                   type === "PELUNASAN_OFFLINE" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
                 }`}
@@ -152,7 +273,7 @@ export default async function AdminTransaksiPage(props: PageProps) {
                 {payments.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-12 text-center text-slate-400">
-                      Belum ada transaksi pembayaran yang tercatat.
+                      Belum ada transaksi pembayaran pada filter dan periode yang dipilih.
                     </td>
                   </tr>
                 ) : (
