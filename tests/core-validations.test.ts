@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { updateProfileSchema, changePasswordSchema } from "../src/lib/validations";
+import {
+  updateProfileSchema,
+  changePasswordSchema,
+  unrepairableSchema,
+} from "../src/lib/validations";
 import { maskName, maskPhone, normalizePhone, classifyBookingPayment } from "../src/lib/utils";
 import { getWeekStartWIB, getCalendarWeekRangeWIB } from "../src/lib/dates";
 import { buildFinancialReportPdf } from "../src/lib/pdf-report";
@@ -136,4 +140,39 @@ test("buildFinancialReportPdf menghasilkan PDF 1.4 valid dengan xref akurat dan 
   assert.ok(m);
   const xrefOffset = Number(m[1]);
   assert.equal(text.slice(xrefOffset, xrefOffset + 4), "xref");
+});
+
+test("unrepairableSchema memvalidasi alasan dan biaya pengecekan (>= 0)", () => {
+  assert.equal(
+    unrepairableSchema.safeParse({
+      bookingId: 18,
+      reason: "abc",
+      diagnosticFee: 0,
+    }).success,
+    false,
+  );
+  assert.equal(
+    unrepairableSchema.safeParse({
+      bookingId: 18,
+      reason: "IC Power seri tersebut diskontinu",
+      diagnosticFee: -5000,
+    }).success,
+    false,
+  );
+  assert.equal(
+    unrepairableSchema.safeParse({
+      bookingId: 18,
+      reason: "IC Power seri tersebut diskontinu",
+      diagnosticFee: 0,
+    }).success,
+    true,
+  );
+  assert.equal(
+    unrepairableSchema.safeParse({
+      bookingId: 18,
+      reason: "Sparepart motherboard tidak tersedia di supplier",
+      diagnosticFee: 25000,
+    }).success,
+    true,
+  );
 });

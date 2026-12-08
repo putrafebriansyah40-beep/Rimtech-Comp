@@ -11,12 +11,14 @@ import {
   confirmBooking,
   rejectBooking,
   updateServiceProgress,
+  markServiceUnrepairable,
   recordOfflineSettlement,
   cancelBooking,
 } from "@/lib/services/booking";
 import { resendWhatsappLog } from "@/lib/services/whatsapp";
 import {
   progressSchema,
+  unrepairableSchema,
   rejectSchema,
   settlementSchema,
   slotSchema,
@@ -97,6 +99,36 @@ export async function updateProgressAction(data: {
     return { success: true };
   } catch (err: unknown) {
     return { success: false, error: err instanceof Error ? err.message : "Gagal memperbarui status" };
+  }
+}
+
+export async function markUnrepairableAction(data: {
+  bookingId: number;
+  reason: string;
+  diagnosticFee: number;
+}) {
+  const admin = await requireAdmin();
+  const parsed = unrepairableSchema.safeParse(data);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
+  }
+  try {
+    await markServiceUnrepairable({
+      bookingId: parsed.data.bookingId,
+      technicianId: admin.id,
+      reason: parsed.data.reason,
+      diagnosticFee: parsed.data.diagnosticFee,
+    });
+    revalidatePath("/admin");
+    revalidatePath("/admin/bookings");
+    revalidatePath(`/admin/bookings/${parsed.data.bookingId}`);
+    revalidatePath("/lacak");
+    return { success: true };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Gagal memproses pembatalan pasca-diagnosa",
+    };
   }
 }
 

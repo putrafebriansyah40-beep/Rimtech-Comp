@@ -126,6 +126,17 @@ export default async function BookingDetailPage({
                         {formatRupiah(toNumber(booking.remainingCost))}
                       </span>
                     </div>
+                  ) : booking.finalCost !== null &&
+                    booking.rejectionReason &&
+                    dpAmount > toNumber(booking.finalCost) ? (
+                    <div>
+                      <span className="text-[11px] text-slate-300 block">
+                        Kelebihan DP (Dikembalikan):
+                      </span>
+                      <span className="text-2xl font-mono font-extrabold text-amber-400">
+                        {formatRupiah(dpAmount - toNumber(booking.finalCost))}
+                      </span>
+                    </div>
                   ) : booking.finalCost !== null ? (
                     <div>
                       <span className="text-[11px] text-slate-300 block">Total Biaya (Lunas):</span>
@@ -209,6 +220,25 @@ export default async function BookingDetailPage({
               </div>
             )}
 
+            {/* Unrepairable after diagnosis banner */}
+            {booking.rejectionReason &&
+              (booking.bookingStatus === "DIKONFIRMASI" || booking.bookingStatus === "SELESAI") && (
+                <div className="p-4 bg-amber-50 border-b border-amber-200 text-amber-950 text-xs flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <strong className="font-semibold block">
+                      Perbaikan Tidak Dapat Dilanjutkan (Unit Siap Diambil)
+                    </strong>
+                    <span>
+                      Alasan: {booking.rejectionReason}.{" "}
+                      {booking.finalCost !== null && dpAmount > toNumber(booking.finalCost)
+                        ? `Kelebihan DP sebesar ${formatRupiah(dpAmount - toNumber(booking.finalCost))} dikembalikan saat pengambilan unit di toko.`
+                        : "Silakan datang mengambil unit laptop Anda di RimTech Comp."}
+                    </span>
+                  </div>
+                </div>
+              )}
+
             {/* Live Progress Status Box */}
             {(booking.bookingStatus !== "DIBATALKAN" && booking.bookingStatus !== "DITOLAK") ||
             booking.serviceLogs.length > 0 ? (
@@ -223,7 +253,7 @@ export default async function BookingDetailPage({
                   </div>
                   {currentServiceStatus === "SELESAI" && (
                     <span className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold text-xs shrink-0 text-center">
-                      Laptop Siap Diambil
+                      {booking.rejectionReason ? "Siap Diambil (Dikembalikan)" : "Laptop Siap Diambil"}
                     </span>
                   )}
                 </div>

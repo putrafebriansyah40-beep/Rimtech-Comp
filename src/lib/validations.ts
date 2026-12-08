@@ -58,6 +58,20 @@ export const progressSchema = z
     path: ["finalCost"],
   });
 
+export const unrepairableSchema = z.object({
+  bookingId: z.coerce.number().int().positive(),
+  reason: z
+    .string()
+    .trim()
+    .min(5, "Alasan tidak dapat diperbaiki minimal 5 karakter")
+    .max(1000, "Alasan maksimal 1000 karakter"),
+  diagnosticFee: z.coerce
+    .number({ error: "Biaya pengecekan harus berupa angka" })
+    .int("Biaya pengecekan harus bilangan bulat")
+    .min(0, "Biaya pengecekan minimal Rp 0")
+    .max(1_000_000_000, "Biaya pengecekan terlalu besar"),
+});
+
 export const settlementSchema = z.object({
   bookingId: z.coerce.number().int().positive(),
   method: z.enum(["CASH", "TRANSFER"]),

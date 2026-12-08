@@ -103,23 +103,37 @@ export default async function AdminBookingDetailPage({
           </div>
 
           <div className="sm:text-right">
-            <span className="text-xs text-slate-400 block">Sisa Pelunasan di Toko:</span>
-            <span className="text-2xl font-mono font-extrabold text-amber-600">
-              {formatRupiah(toNumber(booking.remainingCost))}
-            </span>
+            {booking.finalCost !== null &&
+            booking.rejectionReason &&
+            dpPaid > toNumber(booking.finalCost) ? (
+              <>
+                <span className="text-xs text-slate-400 block">Kelebihan DP (Dikembalikan):</span>
+                <span className="text-2xl font-mono font-extrabold text-amber-600">
+                  {formatRupiah(dpPaid - toNumber(booking.finalCost))}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="text-xs text-slate-400 block">Sisa Pelunasan di Toko:</span>
+                <span className="text-2xl font-mono font-extrabold text-amber-600">
+                  {formatRupiah(toNumber(booking.remainingCost))}
+                </span>
+              </>
+            )}
           </div>
         </div>
 
         {/* Interactive Progress Updater (Teknisi Tool) */}
-        {booking.bookingStatus === "DIKONFIRMASI" && (
+        {(booking.bookingStatus === "DIKONFIRMASI" || isFinished) && (
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6">
             <ProgressUpdater
               bookingId={booking.id}
               currentStatus={currentServiceStatus}
               dpPaid={dpPaid}
-              finalCost={toNumber(booking.finalCost) || null}
-              remainingCost={toNumber(booking.remainingCost) || null}
+              finalCost={booking.finalCost !== null ? toNumber(booking.finalCost) : null}
+              remainingCost={booking.remainingCost !== null ? toNumber(booking.remainingCost) : null}
               isFinished={isFinished}
+              unrepairableReason={booking.rejectionReason}
             />
           </div>
         )}

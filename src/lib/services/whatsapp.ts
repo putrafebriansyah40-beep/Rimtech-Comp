@@ -9,6 +9,7 @@ export type WhatsappMessageType =
   | "BOOKING_CONFIRMED"
   | "BOOKING_REJECTED"
   | "SERVICE_COMPLETED"
+  | "SERVICE_UNREPAIRABLE"
   | "PAYMENT_RECEIVED";
 
 type BookingForMessage = {
@@ -79,6 +80,29 @@ export function formatMessage(type: WhatsappMessageType, b: BookingForMessage): 
         `Silakan ambil unit di ${STORE.name} (${STORE.hours}). Pelunasan dapat dilakukan tunai/transfer di toko.`,
         `Detail: ${trackUrl}`,
       ].join("\n");
+    case "SERVICE_UNREPAIRABLE": {
+      const fee = Number(b.finalCost ?? 0);
+      const remaining = Number(b.remainingCost ?? 0);
+      const settlementLine =
+        fee === 0
+          ? `DP Anda akan dikembalikan 100% saat serah terima unit di toko.`
+          : remaining > 0
+            ? `Sisa biaya pengecekan di toko: *${formatRupiah(remaining)}*.`
+            : `Biaya pengecekan ${formatRupiah(fee)} telah dipotong dari DP Anda.`;
+      return [
+        `Halo *${b.customer.fullName}*,`,
+        ``,
+        `Setelah pengecekan teknisi, laptop *${laptop}* Anda *tidak dapat dilanjutkan perbaikannya* karena kendala sparepart/komponen.`,
+        `Alasan: ${b.rejectionReason ?? "-"}`,
+        ``,
+        `🔖 Kode Booking: *${b.bookingCode}*`,
+        `💰 Biaya cek/diagnosa: ${formatRupiah(fee)}`,
+        `📍 Pengambilan unit: ${STORE.name} (${STORE.hours})`,
+        ``,
+        `Silakan datang mengambil unit laptop Anda. ${settlementLine}`,
+        `Detail: ${trackUrl}`,
+      ].join("\n");
+    }
   }
 }
 

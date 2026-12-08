@@ -10,7 +10,6 @@ import {
   Loader2,
   User,
   Phone,
-  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import { LAPTOP_BRANDS, DROP_OFF_TIMES } from "@/lib/constants";
@@ -397,10 +396,6 @@ export function BookingForm({ dpAmount }: { dpAmount: number }) {
       <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 sm:p-8 shadow-lg space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-700/80">
           <div>
-            <div className="flex items-center gap-2 text-sky-400 text-xs font-semibold uppercase tracking-wider mb-1">
-              <Sparkles className="w-4 h-4" />
-              <span>Komitmen Reservasi Servis</span>
-            </div>
             <h4 className="text-xl font-bold text-white">Pembayaran Uang Muka (DP) QRIS</h4>
             <p className="text-xs text-slate-300 mt-1">
               Sebagai tanda jadi dan pemotongan otomatis dari total biaya perbaikan akhir di toko.

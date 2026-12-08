@@ -3,7 +3,7 @@ import { Prisma, type ServiceStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { config } from "@/lib/config";
 import { compactTodayWIB, isoToDate, nowTimeWIB, timeToDate, todayISO, addDaysISO } from "@/lib/dates";
-import { normalizePhone, toNumber } from "@/lib/utils";
+import { normalizePhone, toNumber, formatRupiah } from "@/lib/utils";
 import type { bookingSchema } from "@/lib/validations";
 import type { z } from "zod";
 import { createQrisCharge } from "./payment";
@@ -379,6 +379,59 @@ export async function updateServiceProgress(params: {
   if (completed) await sendWhatsapp("SERVICE_COMPLETED", await loadForMessage(bookingId));
 }
 
+/** Menandai unit tidak dapat diperbaiki setelah diagnosa (sparepart kosong/diskontinu) agar siap diambil */
+export async function markServiceUnrepairable(params: {
+  bookingId: number;
+  technicianId: number;
+  reason: string;
+  diagnosticFee: number;
+}) {
+  const { bookingId, technicianId, reason, diagnosticFee } = params;
+
+  await prisma.$transaction(async (tx) => {
+    const b = await tx.booking.findUnique({
+      where: { id: bookingId },
+      include: { payments: true, serviceLogs: { orderBy: { createdAt: "desc" }, take: 1 } },
+    });
+    if (!b) throw new BookingError("Booking tidak ditemukan.");
+    if (b.bookingStatus !== "DIKONFIRMASI")
+      throw new BookingError("Hanya booking aktif yang sedang ditangani yang dapat ditandai tidak bisa diperbaiki.");
+
+    const latestStatus = b.serviceLogs[0]?.status;
+    if (latestStatus === "SELESAI" || latestStatus === "DIAMBIL")
+      throw new BookingError("Unit sudah berada pada tahap selesai/diambil.");
+
+    const dpPaid = dpPaidOf(b.payments);
+    const remaining = Math.max(diagnosticFee - dpPaid, 0);
+    const refundAmount = Math.max(dpPaid - diagnosticFee, 0);
+
+    await tx.booking.update({
+      where: { id: bookingId },
+      data: {
+        finalCost: diagnosticFee,
+        remainingCost: remaining,
+        rejectionReason: reason,
+      },
+    });
+
+    const feeNote =
+      refundAmount > 0
+        ? `Kelebihan DP ${formatRupiah(refundAmount)} dikembalikan di toko saat pengambilan unit.`
+        : `Biaya pengecekan ${formatRupiah(diagnosticFee)}.`;
+
+    await tx.serviceStatusLog.create({
+      data: {
+        bookingId,
+        technicianId,
+        status: "SELESAI",
+        notes: `Tidak dapat diperbaiki: ${reason}. ${feeNote}`,
+      },
+    });
+  });
+
+  await sendWhatsapp("SERVICE_UNREPAIRABLE", await loadForMessage(bookingId));
+}
+
 /** Payment.recordOfflineSettlement() - pelunasan & serah terima unit */
 export async function recordOfflineSettlement(params: {
   bookingId: number;
@@ -420,7 +473,12 @@ export async function recordOfflineSettlement(params: {
         bookingId,
         technicianId,
         status: "DIAMBIL",
-        notes: `Pelunasan ${remaining > 0 ? `via ${method}` : "tidak diperlukan"}. Unit diserahkan ke pelanggan.`,
+        notes:
+          remaining > 0
+            ? `Pelunasan via ${method}. Unit diserahkan ke pelanggan.`
+            : b.rejectionReason
+              ? "Unit dikembalikan ke pelanggan (tidak dapat diperbaiki)."
+              : "Pelunasan tidak diperlukan. Unit diserahkan ke pelanggan.",
       },
     });
   });
