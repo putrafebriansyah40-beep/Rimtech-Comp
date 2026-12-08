@@ -29,7 +29,7 @@ Dirancang khusus untuk operasional **teknisi tunggal** (*single-technician repai
 
 - **Terimplementasi penuh (`FR-01`–`FR-23`):** Kalender kuota 30 hari, validasi Zod, reservasi slot atomik, checkout DP QRIS + hitung mundur 15 menit + webhook SHA-512 + pembatalan otomatis kedaluwarsa, pelacakan mandiri, dashboard admin, manajemen antrean/konfirmasi/penolakan, manajemen kuota & hari libur, pembaruan status servis & pelunasan offline (`CASH`/`TRANSFER`), rekapitulasi kas, log notifikasi WA + kirim ulang, serta pengelolaan profil & kata sandi admin (`/admin/profil`).
 - **Alamat Toko Terkonfigurasi:** `Jl. Raya Cupak Tangah No.54, RT.002/RW.01, Cupak Tangah, Kec. Pauh, Kota Padang, Sumatera Barat 25167 (dekat Pecel Lele Bang Toyyib & Friska Cell 25162)` beserta tautan pencarian Google Maps pada `src/lib/constants.ts`.
-- **Placeholder terbuka:** Nomor WhatsApp resmi toko publik (`6281234567890`) pada `src/lib/constants.ts` masih menggunakan placeholder contoh sampai nomor CS final ditetapkan.
+- **Kontak WhatsApp Resmi Terkonfigurasi:** `6281536244315` (`STORE.whatsapp` di `src/lib/constants.ts`) digunakan pada beranda, footer, halaman sukses (`Hubungi Teknisi via WA`), dan pesan notifikasi pengembalian DP.
 - **Mode Pengembangan vs Produksi:** Simulasi 1-klik diblokir mutlak pada `NODE_ENV=production` dan `MIDTRANS_IS_PRODUCTION=true`; lingkungan lokal saat ini menggunakan Midtrans Sandbox dan Fonnte device `081536244315`.
 
 ## Brand Commitments

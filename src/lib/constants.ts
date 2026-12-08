@@ -10,7 +10,7 @@ export const STORE = {
   tagline: "Servis Laptop Terpercaya, Tanpa Antre & Tanpa Tebak-tebakan",
   address:
     "Jl. Raya Cupak Tangah No.54, RT.002/RW.01, Cupak Tangah, Kec. Pauh, Kota Padang, Sumatera Barat 25167 (dekat Pecel Lele Bang Toyyib & Friska Cell 25162)",
-  whatsapp: "6281234567890",
+  whatsapp: "6281536244315",
   hours: "09.00 – 17.00 WIB",
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Jl.+Raya+Cupak+Tangah+No.54,+RT.002/RW.01,+Cupak+Tangah,+Kec.+Pauh,+Kota+Padang,+Sumatera+Barat+25167",
