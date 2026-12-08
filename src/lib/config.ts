@@ -7,7 +7,7 @@ function num(value: string | undefined, fallback: number) {
 
 export const config = {
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
-  dpAmount: num(process.env.DP_AMOUNT, 50000),
+  dpAmount: num(process.env.DP_AMOUNT, 25000),
   defaultDailyCapacity: num(process.env.DEFAULT_DAILY_CAPACITY, 5),
   paymentExpiryMinutes: num(process.env.PAYMENT_EXPIRY_MINUTES, 15),
   closedWeekdays: (process.env.STORE_CLOSED_WEEKDAYS ?? "0")

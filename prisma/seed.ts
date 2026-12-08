@@ -39,7 +39,7 @@ async function main() {
     return;
   }
 
-  const DP = Number(process.env.DP_AMOUNT ?? 50000);
+  const DP = Number(process.env.DP_AMOUNT ?? 25000);
 
   type Demo = {
     name: string;

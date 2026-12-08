@@ -13,7 +13,7 @@ web
 
 ## Product Purpose
 
-Sistem Informasi Booking Service Laptop berbasis web (`RimTech Comp`) menggantikan alur operasional manual (*datang spekulatif ke ruko, nota kertas, tanpa DP, pertanyaan status berulang*) menjadi alur digital end-to-end: reservasi kuota slot harian atomik (30 hari ke depan), pembayaran uang muka DP QRIS dinamis (`Rp 50.000` default terkonfigurasi), pelacakan progres 5-tahap secara mandiri via Kode Booking (`RMC-YYYYMMDD-XXX`) atau nomor WhatsApp, serta notifikasi otomatis WhatsApp Gateway.
+Sistem Informasi Booking Service Laptop berbasis web (`RimTech Comp`) menggantikan alur operasional manual (*datang spekulatif ke ruko, nota kertas, tanpa DP, pertanyaan status berulang*) menjadi alur digital end-to-end: reservasi kuota slot harian atomik (30 hari ke depan), pembayaran uang muka DP QRIS dinamis (`Rp 25.000` default terkonfigurasi), pelacakan progres 5-tahap secara mandiri via Kode Booking (`RMC-YYYYMMDD-XXX`) atau nomor WhatsApp, serta notifikasi otomatis WhatsApp Gateway.
 
 ## Positioning
 
