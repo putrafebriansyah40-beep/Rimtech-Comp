@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Laptop, CalendarPlus, Search, ShieldCheck, Menu, X, Clock, MapPin } from "lucide-react";
+import { CalendarPlus, Search, ShieldCheck, Menu, X, Clock, MapPin } from "lucide-react";
 import { STORE } from "@/lib/constants";
 
 export function Navbar() {
@@ -80,18 +80,13 @@ export function Navbar() {
       {/* Main Nav */}
       <div className="container" style={{ height: "4.25rem", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         {/* Brand */}
-        <Link href="/" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-          <div className="brand-icon">
-            <Laptop style={{ width: "1.25rem", height: "1.25rem" }} />
-          </div>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ fontWeight: 800, fontSize: "1.125rem", color: "var(--text-primary)", lineHeight: 1.2 }}>
-              RimTech <span style={{ color: "var(--primary)" }}>Comp</span>
-            </span>
-            <span style={{ fontSize: "0.6875rem", fontWeight: 500, color: "var(--text-muted)" }}>
-              Laptop Repair & Service
-            </span>
-          </div>
+        <Link href="/" style={{ display: "flex", flexDirection: "column" }}>
+          <span style={{ fontWeight: 800, fontSize: "1.125rem", color: "var(--text-primary)", lineHeight: 1.2 }}>
+            RimTech <span style={{ color: "var(--primary)" }}>Comp</span>
+          </span>
+          <span style={{ fontSize: "0.6875rem", fontWeight: 500, color: "var(--text-muted)" }}>
+            Laptop Repair & Service
+          </span>
         </Link>
 
         {/* Desktop Links */}

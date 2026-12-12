@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import { Laptop, CheckCircle2, ChevronRight, Activity } from "lucide-react";
+import { Laptop, CheckCircle2, Activity } from "lucide-react";
 import { formatRupiah } from "@/lib/utils";
 
 interface HeroTicketCardProps {
@@ -124,23 +123,17 @@ export function HeroTicketCard({ dpAmount }: HeroTicketCardProps) {
         </div>
       </div>
 
-      {/* Action Button */}
-      <Link
-        href="/lacak/RMC-20261021-001"
-        className="btn btn-secondary btn-block"
+      <p
         style={{
-          borderRadius: "var(--radius-md)",
-          padding: "0.625rem",
-          fontSize: "0.8125rem",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "0.375rem",
+          fontSize: "0.75rem",
+          color: "var(--text-muted)",
+          textAlign: "center",
+          paddingTop: "0.75rem",
+          borderTop: "1px solid var(--border)",
         }}
       >
-        <span>Buka Contoh Halaman Tracking</span>
-        <ChevronRight style={{ width: "0.875rem", height: "0.875rem" }} />
-      </Link>
+        Ilustrasi tampilan pantauan progres servis setelah unit diterima di toko.
+      </p>
     </div>
   );
 }
