@@ -10,7 +10,6 @@ import {
   ReceiptText,
   MessageSquare,
   UserCog,
-  Laptop,
   LogOut,
   ExternalLink,
 } from "lucide-react";
@@ -39,10 +38,7 @@ export function AdminSidebar({
     <aside className="admin-sidebar">
       {/* Brand header */}
       <div className="sidebar-brand">
-        <Link href="/admin/dashboard" className="flex items-center gap-2">
-          <div className="brand-icon" style={{ width: "2rem", height: "2rem" }}>
-            <Laptop style={{ width: "1.1rem", height: "1.1rem" }} />
-          </div>
+        <Link href="/admin/dashboard" className="flex items-center">
           <span style={{ fontWeight: 700, fontSize: "1rem", color: "#ffffff" }}>
             Panel <span style={{ color: "var(--primary)" }}>Teknisi</span>
           </span>

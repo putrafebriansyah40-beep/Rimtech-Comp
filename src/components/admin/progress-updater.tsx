@@ -41,13 +41,13 @@ export function ProgressUpdater({
     currentStatus === "MENUNGGU_PENYERAHAN" ? "SEDANG_DIDIAGNOSA" : currentStatus
   );
   const [notes, setNotes] = useState("");
-  const [totalCostInput, setTotalCostInput] = useState<number>(finalCost ?? dpPaid);
+  const [totalCostInput, setTotalCostInput] = useState<string>(String(finalCost ?? dpPaid));
   const [loading, setLoading] = useState(false);
 
   // Modal Tidak Bisa Diperbaiki / Sparepart Kosong
   const [unrepairableModalOpen, setUnrepairableModalOpen] = useState(false);
   const [unrepairableInput, setUnrepairableInput] = useState("");
-  const [diagnosticFee, setDiagnosticFee] = useState<number>(0);
+  const [diagnosticFeeInput, setDiagnosticFeeInput] = useState<string>("0");
   const [unrepairableLoading, setUnrepairableLoading] = useState(false);
 
   // Modal Pelunasan Offline
@@ -57,6 +57,8 @@ export function ProgressUpdater({
 
   const isUnrepairable = Boolean(unrepairableReason);
   const refundAtPickup = finalCost !== null ? Math.max(dpPaid - finalCost, 0) : 0;
+  const numericTotalCost = Number(totalCostInput) || 0;
+  const numericDiagnosticFee = Math.max(0, Number(diagnosticFeeInput) || 0);
 
   async function handleUpdate(e: React.FormEvent) {
     e.preventDefault();
@@ -66,7 +68,7 @@ export function ProgressUpdater({
       bookingId,
       status: status as "SEDANG_DIDIAGNOSA" | "SEDANG_DIPERBAIKI" | "MENUNGGU_SPAREPART" | "SELESAI",
       notes: notes.trim() || undefined,
-      finalCost: status === "SELESAI" ? Number(totalCostInput) : undefined,
+      finalCost: status === "SELESAI" ? numericTotalCost : undefined,
     });
     setLoading(false);
 
@@ -84,7 +86,7 @@ export function ProgressUpdater({
     const res = await markUnrepairableAction({
       bookingId,
       reason: unrepairableInput,
-      diagnosticFee: Number(diagnosticFee),
+      diagnosticFee: numericDiagnosticFee,
     });
     setUnrepairableLoading(false);
 
@@ -184,12 +186,12 @@ export function ProgressUpdater({
                 step={5000}
                 required
                 value={totalCostInput}
-                onChange={(e) => setTotalCostInput(Number(e.target.value))}
+                onChange={(e) => setTotalCostInput(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
               <span className="text-[10px] text-slate-500 mt-1 block">
                 DP Rp {dpPaid.toLocaleString("id-ID")} akan dipotong otomatis. Sisa pelunasan di toko:{" "}
-                <strong>Rp {Math.max(0, totalCostInput - dpPaid).toLocaleString("id-ID")}</strong>
+                <strong>Rp {Math.max(0, numericTotalCost - dpPaid).toLocaleString("id-ID")}</strong>
               </span>
             </div>
           )}
@@ -313,9 +315,9 @@ export function ProgressUpdater({
               <div className="flex flex-wrap gap-2 mb-2">
                 <button
                   type="button"
-                  onClick={() => setDiagnosticFee(0)}
+                  onClick={() => setDiagnosticFeeInput("0")}
                   className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
-                    diagnosticFee === 0
+                    numericDiagnosticFee === 0 && diagnosticFeeInput !== ""
                       ? "border-amber-600 bg-amber-50 text-amber-900"
                       : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                   }`}
@@ -325,9 +327,9 @@ export function ProgressUpdater({
                 {dpPaid > 0 && (
                   <button
                     type="button"
-                    onClick={() => setDiagnosticFee(dpPaid)}
+                    onClick={() => setDiagnosticFeeInput(String(dpPaid))}
                     className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
-                      diagnosticFee === dpPaid
+                      numericDiagnosticFee === dpPaid
                         ? "border-amber-600 bg-amber-50 text-amber-900"
                         : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                     }`}
@@ -341,24 +343,24 @@ export function ProgressUpdater({
                 min={0}
                 step={5000}
                 required
-                value={diagnosticFee}
-                onChange={(e) => setDiagnosticFee(Math.max(0, Number(e.target.value)))}
+                value={diagnosticFeeInput}
+                onChange={(e) => setDiagnosticFeeInput(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
               <span className="text-[11px] text-slate-500 mt-1.5 block">
-                {diagnosticFee < dpPaid ? (
+                {numericDiagnosticFee < dpPaid ? (
                   <>
                     Kelebihan DP dikembalikan ke pelanggan di toko:{" "}
                     <strong className="text-amber-700">
-                      {formatRupiah(dpPaid - diagnosticFee)}
+                      {formatRupiah(dpPaid - numericDiagnosticFee)}
                     </strong>
                   </>
-                ) : diagnosticFee === dpPaid ? (
+                ) : numericDiagnosticFee === dpPaid ? (
                   "Pas dengan DP yang telah dibayar (sisa pelunasan Rp 0)."
                 ) : (
                   <>
                     Sisa biaya pengecekan yang ditagihkan di toko:{" "}
-                    <strong>{formatRupiah(diagnosticFee - dpPaid)}</strong>
+                    <strong>{formatRupiah(numericDiagnosticFee - dpPaid)}</strong>
                   </>
                 )}
               </span>

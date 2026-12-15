@@ -44,6 +44,31 @@ test.describe("portal pelanggan publik", () => {
     await expect(screen.getByText("Pilih Jam Pengantaran ke Toko")).toBeVisible();
   });
 
+  test("wizard booking 3 langkah mengisi keluhan dari query URL dan berpindah antar langkah", async ({
+    app,
+    screen,
+  }) => {
+    await app.open("/booking?issue=Overheat%20%26%20Kipas%20Bising");
+
+    await expect(screen.getByText("Langkah 1/3")).toBeVisible();
+    await screen.getByRole("button", /Lanjut: Info Laptop & Keluhan/).tap();
+
+    await expect(screen.getByText("Langkah 2/3")).toBeVisible();
+    const issueField = screen.getByPlaceholder(/Laptop tiba-tiba mati setelah kena air/);
+    await expect(issueField).toHaveValue("Overheat & Kipas Bising");
+
+    await screen
+      .getByPlaceholder(/Asus ROG Strix G15/)
+      .fill("Lenovo ThinkPad T14");
+    await screen.getByRole("button", /Lanjut: Identitas & Bayar DP/).tap();
+
+    await expect(screen.getByText("Langkah 3/3")).toBeVisible();
+    await expect(screen.getByRole("button", /Lanjut ke Pembayaran DP QRIS/)).toBeVisible();
+
+    await screen.getByRole("button", /Kembali/).tap();
+    await expect(screen.getByText("Langkah 2/3")).toBeVisible();
+  });
+
   test("halaman lacak menampilkan pesan jelas untuk kode booking tidak ditemukan", async ({
     app,
     screen,

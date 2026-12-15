@@ -16,7 +16,6 @@ import {
   User,
   Receipt,
   MessageSquare,
-  ExternalLink,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -65,23 +64,12 @@ export default async function AdminBookingDetailPage({
             <span>Kembali ke Daftar Antrean</span>
           </Link>
 
-          <div className="flex items-center gap-2">
-            <Link
-              href={`/lacak/${booking.bookingCode}`}
-              target="_blank"
-              className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span>Lihat Tampilan Pelanggan</span>
-            </Link>
-
-            {booking.bookingStatus === "MENUNGGU_KONFIRMASI" && (
-              <>
-                <ConfirmBookingButton bookingId={booking.id} />
-                <RejectBookingModal bookingId={booking.id} bookingCode={booking.bookingCode} />
-              </>
-            )}
-          </div>
+          {booking.bookingStatus === "MENUNGGU_KONFIRMASI" && (
+            <div className="flex items-center gap-2">
+              <ConfirmBookingButton bookingId={booking.id} />
+              <RejectBookingModal bookingId={booking.id} bookingCode={booking.bookingCode} />
+            </div>
+          )}
         </div>
 
         {/* Header Info Banner */}

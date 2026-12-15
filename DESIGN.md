@@ -9,13 +9,21 @@ colors:
   secondary: "#0f172a"
   secondary-hover: "#1e293b"
   sidebar-dark: "#0b1120"
+  workshop-card: "#111c33"
   qr-ink: "#0b1020"
   midnight: "#020617"
-  bg-page: "#f8fafc"
+  bg-page: "#f7f6f2"
   surface: "#ffffff"
-  surface-alt: "#f1f5f9"
-  border: "#e2e8f0"
-  border-strong: "#cbd5e1"
+  surface-alt: "#f0efe9"
+  border: "#e5e3dc"
+  border-strong: "#d4d0c5"
+  slate-50: "#f8fafc"
+  slate-100: "#f1f5f9"
+  slate-200: "#e2e8f0"
+  slate-300: "#cbd5e1"
+  accent-warm: "#ea580c"
+  accent-warm-light: "#fff7ed"
+  accent-warm-border: "#fed7aa"
   text-primary: "#0f172a"
   text-secondary: "#475569"
   text-dark: "#334155"
@@ -214,15 +222,16 @@ components:
 ## Overview
 
 Antarmuka **RimTech Comp** memadukan dua mode pengalaman:
-1. **Portal Pelanggan Publik (`/` , `/booking`, `/lacak`):** Mode *Persuade & Self-Service* bernuansa terang (`#f8fafc` / `#ffffff`) dengan aksen biru langit presisi (`#0284c7`) yang menekankan keterbukaan jadwal, kejelasan transaksi DP QRIS, dan kejelasan timeline perbaikan.
+1. **Portal Pelanggan Publik (`/` , `/booking`, `/lacak`):** Mode *Warm Precision Workshop* berlatar hangat (`#f7f6f2` / `#ffffff`) dengan aksen biru langit presisi (`#0284c7`), sentuhan hangat oranye workshop (`#ea580c`) untuk status cepat/pil keluhan, serta pita alur kerja kontras tinggi (`#0f172a`) yang menekankan keterbukaan jadwal, kejelasan transaksi DP QRIS, dan kejelasan timeline perbaikan.
 2. **Panel Teknisi (`/admin/*`):** Mode *Operate* dengan sidebar gelap kontras tinggi (`#0b1120`) dan area kerja terang padat informasi yang memudahkan teknisi memproses antrean, memperbarui progres, mengelola kuota harian, serta merekapitulasi kas.
 
 ## Colors
 
 - **Primary (`#0284c7`):** Digunakan untuk tombol aksi utama, status aktif navigasi, indikator fokus (`:focus-visible`), dan penekanan informasi jadwal. Hover state memakai `#0369a1`.
-- **Secondary (`#0f172a`):** Digunakan untuk header ringkasan tiket, banner toko, sidebar admin, dan footer.
+- **Warm Accent (`#ea580c`):** Digunakan secara terukur pada pil seleksi keluhan cepat, penanda ketersediaan slot live, dan aksen hangat halaman publik (`#fff7ed` / `#fed7aa`).
+- **Secondary (`#0f172a` & `#111c33`):** Digunakan untuk pita alur kerja bengkel berlatar gelap di beranda, header ringkasan tiket, kartu toko, sidebar admin, dan footer.
 - **Semantic States:** Sukses/Lunas memakai `#059669` (`#ecfdf5`), Peringatan/Menunggu Bayar memakai `#d97706` (`#fffbeb`), Penolakan/Libur memakai `#dc2626` (`#fef2f2`).
-- **Teks & Permukaan:** Latar halaman `#f8fafc`, kartu `#ffffff`, permukaan sekunder `#f1f5f9`, border `#e2e8f0`, teks utama `#0f172a`, teks sekunder `#475569`.
+- **Teks & Permukaan:** Latar halaman publik `#f7f6f2`, kartu `#ffffff`, permukaan sekunder `#f0efe9`, border `#e5e3dc` (`#e2e8f0` untuk tabel/panel admin), teks utama `#0f172a`, teks sekunder `#475569`.
 
 ## Typography
 
@@ -232,8 +241,8 @@ Antarmuka **RimTech Comp** memadukan dua mode pengalaman:
 
 ## Layout
 
-- **Container Maksimum:** `1200px` (`max-w-4xl` pada formulir & tracking, penuh responsif pada panel admin dengan sidebar sticky `260px`).
-- **Ritme Beranda:** Variasi komposisi antar bagian — Hero asimetris 2-kolom ➔ Alur 4-langkah terhubung horizontal (*progress rail*) ➔ Matriks Layanan 2-kolom berbatas garis tipis (*spec grid*) ➔ Split FAQ + Kartu Mitra Toko.
+- **Container Maksimum:** `1200px` (`1080px` pada formulir booking 3 langkah dengan kartu ringkasan sticky di sisi kanan; `max-w-4xl` pada tracking, dan penuh responsif pada panel admin dengan sidebar sticky `260px`).
+- **Ritme Beranda:** Variasi komposisi antar bagian — Hero asimetris + pil keluhan cepat & banner kuota slot live ➔ Katalog layanan asimetris *Bento Grid* 12-kolom (`?issue=` pre-fill) ➔ Pita gelap alur 4-langkah bengkel (`#0f172a`) ➔ Split FAQ + Peta lokasi interaktif & kartu Mitra Toko.
 - **Responsive Breakpoints:** `640px` (`sm`), `768px` (`md`), dan `1024px` (`lg`).
 
 ## Elevation & Depth
