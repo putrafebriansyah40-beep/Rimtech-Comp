@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Laptop, Phone, MapPin, Clock, ShieldCheck } from "lucide-react";
+import { Phone, MapPin, Clock, ShieldCheck } from "lucide-react";
 import { STORE } from "@/lib/constants";
 
 export function Footer() {
@@ -10,16 +10,11 @@ export function Footer() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "2.5rem" }}>
           {/* Brand info */}
           <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-              <div className="brand-icon">
-                <Laptop style={{ width: "1.25rem", height: "1.25rem" }} />
-              </div>
-              <div style={{ display: "flex", flexDirection: "column" }}>
-                <span style={{ fontWeight: 800, fontSize: "1.125rem", color: "#ffffff", lineHeight: 1.2 }}>
-                  RimTech <span style={{ color: "var(--primary)" }}>Comp</span>
-                </span>
-                <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>Jasa Servis & Reparasi Laptop</span>
-              </div>
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <span style={{ fontWeight: 800, fontSize: "1.125rem", color: "#ffffff", lineHeight: 1.2 }}>
+                RimTech <span style={{ color: "var(--primary)" }}>Comp</span>
+              </span>
+              <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>Jasa Servis & Reparasi Laptop</span>
             </div>
             <p style={{ fontSize: "0.8125rem", color: "#94a3b8", lineHeight: 1.6 }}>
               Solusi perbaikan laptop transparan dengan sistem booking jadwal pasti, tracking progres

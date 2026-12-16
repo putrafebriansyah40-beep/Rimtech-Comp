@@ -1035,7 +1035,7 @@ img, svg {
 .workflow-rail {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 2rem;
 }
 .workflow-rail-track {
@@ -1045,7 +1045,8 @@ img, svg {
   .workflow-rail-track {
     display: block;
     position: absolute;
-    top: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
     left: 3rem;
     right: 3rem;
     height: 2px;
