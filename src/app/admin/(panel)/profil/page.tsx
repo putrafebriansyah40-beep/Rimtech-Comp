@@ -23,7 +23,7 @@ export default async function AdminProfilePage() {
   if (!user) {
     return (
       <div className="flex flex-col flex-1">
-        <AdminHeader title="Profil & Keamanan Akun (FR-22)" />
+        <AdminHeader title="Profil & Keamanan Akun" />
         <main className="p-6 sm:p-8">
           <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm text-rose-700">
             Data akun teknisi tidak ditemukan. Silakan login ulang.
@@ -35,7 +35,7 @@ export default async function AdminProfilePage() {
 
   return (
     <div className="flex flex-col flex-1">
-      <AdminHeader title="Profil & Keamanan Akun (FR-22)" />
+      <AdminHeader title="Profil & Keamanan Akun" />
 
       <main className="p-6 sm:p-8 space-y-6">
         <ProfileForms

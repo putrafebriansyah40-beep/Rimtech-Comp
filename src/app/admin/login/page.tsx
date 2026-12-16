@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import {
-  Laptop,
   Lock,
   User,
   ShieldCheck,
@@ -155,23 +154,6 @@ export default function AdminLoginPage() {
       >
         {/* Header inside the card */}
         <div style={{ textAlign: "center", marginBottom: "2rem" }}>
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: "3.5rem",
-              height: "3.5rem",
-              borderRadius: "1rem",
-              background: "linear-gradient(135deg, #0284c7 0%, #06b6d4 100%)",
-              color: "#ffffff",
-              boxShadow: "0 4px 14px rgba(2, 132, 199, 0.35)",
-              marginBottom: "1rem",
-            }}
-          >
-            <Laptop style={{ width: "1.75rem", height: "1.75rem" }} />
-          </div>
-
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.35rem", marginBottom: "0.5rem" }}>
             <span style={{ fontSize: "1.5rem", fontWeight: 800, color: "#ffffff", letterSpacing: "-0.02em" }}>
               RimTech

@@ -75,7 +75,7 @@ export default async function AdminBookingDetailPage({
         {/* Header Info Banner */}
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <span className="text-2xl font-mono font-extrabold text-slate-900">
                 {booking.bookingCode}
               </span>
@@ -195,43 +195,45 @@ export default async function AdminBookingDetailPage({
             <span>Riwayat Transaksi Pembayaran</span>
           </div>
 
-          <table className="w-full text-left">
-            <thead>
-              <tr className="text-slate-400 uppercase text-[10px] border-b border-slate-100">
-                <th className="py-2">No. Invoice</th>
-                <th className="py-2">Tipe</th>
-                <th className="py-2">Metode</th>
-                <th className="py-2">Nominal</th>
-                <th className="py-2">Status</th>
-                <th className="py-2 text-right">Waktu</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-              {booking.payments.map((p) => (
-                <tr key={p.id}>
-                  <td className="py-2.5 font-mono font-bold text-slate-900">{p.invoiceNumber}</td>
-                  <td className="py-2.5">
-                    {p.paymentType === "DP_QRIS" ? "Uang Muka (DP)" : "Pelunasan Toko"}
-                  </td>
-                  <td className="py-2.5">{p.paymentMethod}</td>
-                  <td className="py-2.5 font-mono font-bold">{formatRupiah(toNumber(p.amount))}</td>
-                  <td className="py-2.5">
-                    <PaymentBadge status={p.paymentStatus} />
-                  </td>
-                  <td className="py-2.5 text-right text-slate-400 font-mono text-[11px]">
-                    {p.transactionTime ? formatDateTimeWIB(p.transactionTime) : "-"}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse whitespace-nowrap">
+              <thead>
+                <tr className="text-slate-400 uppercase text-[10px] border-b border-slate-100">
+                  <th className="py-2 pr-3">No. Invoice</th>
+                  <th className="py-2 pr-3">Tipe</th>
+                  <th className="py-2 pr-3">Metode</th>
+                  <th className="py-2 pr-3">Nominal</th>
+                  <th className="py-2 pr-3">Status</th>
+                  <th className="py-2 text-right">Waktu</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                {booking.payments.map((p) => (
+                  <tr key={p.id}>
+                    <td className="py-2.5 pr-3 font-mono font-bold text-slate-900">{p.invoiceNumber}</td>
+                    <td className="py-2.5 pr-3">
+                      {p.paymentType === "DP_QRIS" ? "Uang Muka (DP)" : "Pelunasan Toko"}
+                    </td>
+                    <td className="py-2.5 pr-3">{p.paymentMethod}</td>
+                    <td className="py-2.5 pr-3 font-mono font-bold">{formatRupiah(toNumber(p.amount))}</td>
+                    <td className="py-2.5 pr-3">
+                      <PaymentBadge status={p.paymentStatus} />
+                    </td>
+                    <td className="py-2.5 text-right text-slate-400 font-mono text-[11px]">
+                      {p.transactionTime ? formatDateTimeWIB(p.transactionTime) : "-"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {/* WhatsApp Notification Logs */}
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-4 text-xs">
           <div className="flex items-center gap-2 font-bold text-slate-900 pb-3 border-b border-slate-100">
             <MessageSquare className="w-4 h-4 text-sky-600" />
-            <span>Log Notifikasi WhatsApp Gateway (FR-12)</span>
+            <span>Log Notifikasi WhatsApp Gateway</span>
           </div>
 
           {booking.whatsappLogs.length === 0 ? (

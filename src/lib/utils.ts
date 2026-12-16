@@ -71,3 +71,21 @@ export function classifyBookingPayment(
   }
   return "PENDING";
 }
+
+export function buildTransaksiUrl(opts: {
+  type?: string;
+  week?: number | null;
+  from?: string | null;
+  to?: string | null;
+}) {
+  const params = new URLSearchParams();
+  if (opts.type && opts.type !== "ALL") params.set("type", opts.type);
+  if (opts.week !== undefined && opts.week !== null) {
+    params.set("week", String(opts.week));
+  } else if (opts.from && opts.to) {
+    params.set("from", opts.from);
+    params.set("to", opts.to);
+  }
+  const qs = params.toString();
+  return qs ? `/admin/transaksi?${qs}` : "/admin/transaksi";
+}

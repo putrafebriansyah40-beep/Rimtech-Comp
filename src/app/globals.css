@@ -146,6 +146,12 @@ img, svg {
   padding-left: 1.5rem;
   padding-right: 1.5rem;
 }
+@media (max-width: 480px) {
+  .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
 
 .max-w-md { max-width: 28rem; }
 .max-w-xl { max-width: 36rem; }
@@ -156,6 +162,7 @@ img, svg {
 .mx-auto { margin-left: auto; margin-right: auto; }
 
 .w-full { width: 100%; }
+.max-w-full { max-width: 100%; }
 .w-auto { width: auto; }
 .min-h-screen { min-height: 100vh; }
 .relative { position: relative; }
@@ -560,23 +567,66 @@ img, svg {
 /* Admin styles */
 .admin-shell {
   display: flex;
+  flex-direction: column;
   min-height: 100vh;
   background-color: var(--bg-page);
   position: relative;
 }
+.admin-mobile-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background-color: #0b1120;
+  color: #ffffff;
+  border-bottom: 1px solid #1e293b;
+  position: sticky;
+  top: 0;
+  z-index: 35;
+}
+.admin-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.55);
+  z-index: 45;
+}
 .admin-sidebar {
   width: 260px;
+  max-width: 85vw;
   background-color: #0b1120;
   color: #94a3b8;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   border-right: 1px solid #1e293b;
-  position: sticky;
+  position: fixed;
   top: 0;
+  bottom: 0;
+  left: 0;
   height: 100vh;
   overflow-y: auto;
-  z-index: 40;
+  z-index: 50;
+  transform: translateX(-100%);
+  transition: transform var(--transition-normal);
+}
+.admin-sidebar.open {
+  transform: translateX(0);
+}
+@media (min-width: 768px) {
+  .admin-shell {
+    flex-direction: row;
+  }
+  .admin-mobile-bar,
+  .admin-sidebar-backdrop,
+  .admin-sidebar-close {
+    display: none;
+  }
+  .admin-sidebar {
+    max-width: none;
+    position: sticky;
+    transform: none;
+    z-index: 40;
+  }
 }
 .sidebar-brand {
   padding: 1.25rem 1.5rem;
@@ -617,17 +667,24 @@ img, svg {
   min-width: 0;
 }
 .admin-header {
-  height: 4rem;
+  min-height: 4rem;
   background-color: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 0 1.5rem;
+  padding: 0.75rem 1rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem 1rem;
   position: sticky;
   top: 0;
   z-index: 30;
   backdrop-filter: blur(8px);
+}
+@media (min-width: 768px) {
+  .admin-header {
+    padding: 0.75rem 1.5rem;
+  }
 }
 
 /* Footer */
@@ -635,7 +692,7 @@ img, svg {
 .footer h4 { color: #ffffff; font-size: 0.875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
 .footer a { color: #cbd5e1; transition: color var(--transition-fast); }
 .footer a:hover { color: #ffffff; }
-.footer-bottom { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; }
+.footer-bottom { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #1e293b; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.75rem; }
 
 /* Display & Dimensions */
 .block { display: block; }
@@ -880,7 +937,7 @@ img, svg {
 .workflow-grid {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 1.5rem;
 }
 @media (min-width: 1024px) {
@@ -1249,4 +1306,37 @@ img, svg {
 .bg-slate-200 { background-color: #e2e8f0; }
 .bg-emerald-50\/60 { background-color: rgba(236, 253, 245, 0.6); }
 .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* Responsive 5-Step Service Timeline */
+.service-stepper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  position: relative;
+}
+.service-step-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: left;
+}
+.service-step-label {
+  margin-top: 0;
+}
+@media (min-width: 640px) {
+  .service-stepper {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .service-step-item {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    text-align: center;
+  }
+  .service-step-label {
+    margin-top: 0.5rem;
+  }
+}
 

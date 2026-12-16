@@ -108,3 +108,30 @@ export function getCalendarWeekRangeWIB(weeksAgo = 0, baseIso = todayISO()) {
     endExclusive: new Date(`${nextMondayIso}T00:00:00+07:00`),
   };
 }
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function isValidIsoDate(iso: string): boolean {
+  if (!ISO_DATE_RE.test(iso)) return false;
+  const parsed = isoToDate(iso);
+  return !Number.isNaN(parsed.getTime()) && dateToISO(parsed) === iso;
+}
+
+/** Rentang tanggal kalender WIB [start, endExclusive) dari input YYYY-MM-DD */
+export function parseCustomDateRangeWIB(fromParam?: string | null, toParam?: string | null) {
+  const fromValid = fromParam && isValidIsoDate(fromParam) ? fromParam : null;
+  const toValid = toParam && isValidIsoDate(toParam) ? toParam : null;
+  if (!fromValid && !toValid) return null;
+
+  const rawStart = fromValid ?? toValid!;
+  const rawEnd = toValid ?? fromValid!;
+  const [startIso, endIso] = rawStart <= rawEnd ? [rawStart, rawEnd] : [rawEnd, rawStart];
+  const nextDayIso = addDaysISO(endIso, 1);
+
+  return {
+    startIso,
+    endIso,
+    start: new Date(`${startIso}T00:00:00+07:00`),
+    endExclusive: new Date(`${nextDayIso}T00:00:00+07:00`),
+  };
+}

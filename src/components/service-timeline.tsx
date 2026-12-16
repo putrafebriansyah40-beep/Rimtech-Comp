@@ -32,7 +32,7 @@ export function ServiceTimeline({
   return (
     <div className="space-y-6">
       {/* Visual Stepper */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "0.5rem", position: "relative" }}>
+      <div className="service-stepper">
         {stepHierarchy.map((step, idx) => {
           const isPassed = idx < currentStepIndex || currentStatus === "DIAMBIL";
           const isCurrent = idx === currentStepIndex && currentStatus !== "DIAMBIL";
@@ -52,11 +52,12 @@ export function ServiceTimeline({
           }
 
           return (
-            <div key={step} style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
+            <div key={step} className="service-step-item">
               <div
                 style={{
                   width: "2.25rem",
                   height: "2.25rem",
+                  flexShrink: 0,
                   borderRadius: "var(--radius-full)",
                   display: "flex",
                   alignItems: "center",
@@ -73,12 +74,12 @@ export function ServiceTimeline({
                 {isPassed ? <Check style={{ width: "1rem", height: "1rem" }} /> : idx + 1}
               </div>
               <span
+                className="service-step-label"
                 style={{
-                  marginTop: "0.5rem",
                   fontSize: "0.75rem",
                   fontWeight: isCurrent ? 700 : 600,
                   color: isCurrent ? "var(--primary)" : isPassed ? "var(--text-primary)" : "var(--text-subtle)",
-                  lineHeight: 1.2,
+                  lineHeight: 1.25,
                 }}
               >
                 {meta?.label || step}

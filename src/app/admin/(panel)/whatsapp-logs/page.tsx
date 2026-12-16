@@ -25,7 +25,7 @@ export default async function AdminWhatsappLogsPage() {
 
   return (
     <div className="flex flex-col flex-1">
-      <AdminHeader title="Log Notifikasi Otomatis WhatsApp (FR-12)" />
+      <AdminHeader title="Log Notifikasi Otomatis WhatsApp" />
 
       <main className="p-6 sm:p-8 space-y-6">
         {/* Simulation info */}

@@ -159,7 +159,7 @@ export default async function HomePage() {
         <div className="ambient-glow-orb ambient-glow-2" />
 
         <div className="container" style={{ position: "relative", zIndex: 2 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: "3.25rem", alignItems: "center" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 310px), 1fr))", gap: "2.5rem", alignItems: "center" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "1.35rem" }}>
               <h1
                 style={{
@@ -476,7 +476,7 @@ export default async function HomePage() {
       {/* Band 4 — FAQ & Lokasi Toko Nyata dengan Peta Interaktif */}
       <section id="faq" style={{ padding: "5.25rem 0", backgroundColor: "var(--bg-page)" }}>
         <div className="container">
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: "3.25rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 310px), 1fr))", gap: "2.5rem" }}>
             <div data-reveal className="scroll-reveal" style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
               <div>
                 <h2 style={{ fontSize: "clamp(1.625rem, 2.8vw, 2rem)", fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.025em" }}>

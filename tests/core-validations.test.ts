@@ -5,8 +5,8 @@ import {
   changePasswordSchema,
   unrepairableSchema,
 } from "../src/lib/validations";
-import { maskName, maskPhone, normalizePhone, classifyBookingPayment } from "../src/lib/utils";
-import { getWeekStartWIB, getCalendarWeekRangeWIB } from "../src/lib/dates";
+import { maskName, maskPhone, normalizePhone, classifyBookingPayment, buildTransaksiUrl } from "../src/lib/utils";
+import { getWeekStartWIB, getCalendarWeekRangeWIB, parseCustomDateRangeWIB } from "../src/lib/dates";
 import { buildFinancialReportPdf } from "../src/lib/pdf-report";
 
 test("updateProfileSchema memvalidasi nama tampilan dan nomor WhatsApp opsional", () => {
@@ -102,6 +102,34 @@ test("getCalendarWeekRangeWIB menghitung minggu berjalan dan N minggu ke belakan
   assert.equal(w2.endIso, "2026-11-22");
   assert.equal(w2.start.toISOString(), "2026-11-15T17:00:00.000Z");
   assert.equal(w2.endExclusive.toISOString(), "2026-11-22T17:00:00.000Z");
+});
+
+test("parseCustomDateRangeWIB memvalidasi rentang kalender WIB dan buildTransaksiUrl menyusun query", () => {
+  const normal = parseCustomDateRangeWIB("2026-12-01", "2026-12-15");
+  assert.ok(normal);
+  assert.equal(normal.startIso, "2026-12-01");
+  assert.equal(normal.endIso, "2026-12-15");
+  assert.equal(normal.start.toISOString(), "2026-11-30T17:00:00.000Z");
+  assert.equal(normal.endExclusive.toISOString(), "2026-12-15T17:00:00.000Z");
+
+  // Urutan terbalik dinormalisasi & tanggal tunggal didukung
+  const reversed = parseCustomDateRangeWIB("2026-12-10", "2026-12-05");
+  assert.equal(reversed?.startIso, "2026-12-05");
+  assert.equal(reversed?.endIso, "2026-12-10");
+
+  const single = parseCustomDateRangeWIB("2026-12-16", "");
+  assert.equal(single?.startIso, "2026-12-16");
+  assert.equal(single?.endIso, "2026-12-16");
+
+  // Tanggal tidak valid ditolak
+  assert.equal(parseCustomDateRangeWIB("2026-02-31", "2026-03-01")?.startIso, "2026-03-01");
+  assert.equal(parseCustomDateRangeWIB("invalid", "2026-99-99"), null);
+
+  assert.equal(
+    buildTransaksiUrl({ type: "DP_QRIS", from: "2026-12-01", to: "2026-12-15" }),
+    "/admin/transaksi?type=DP_QRIS&from=2026-12-01&to=2026-12-15",
+  );
+  assert.equal(buildTransaksiUrl({ type: "ALL", week: 2 }), "/admin/transaksi?week=2");
 });
 
 test("buildFinancialReportPdf menghasilkan PDF 1.4 valid dengan xref akurat dan multi-halaman", () => {

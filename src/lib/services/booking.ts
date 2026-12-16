@@ -65,30 +65,29 @@ export async function createBooking(data: BookingData) {
   for (let attempt = 0; attempt < 4 && !created; attempt++) {
     try {
       created = await prisma.$transaction(async (tx) => {
+        // Anti Slot-Hoarding / DoS: Tolak jika nomor WhatsApp masih memiliki booking yang belum dibayar
+        const activeUnpaid = await tx.booking.findFirst({
+          where: {
+            customer: { whatsappNumber: phone },
+            bookingStatus: "MENUNGGU_PEMBAYARAN",
+          },
+        });
+        if (activeUnpaid) {
+          throw new BookingError(
+            "Nomor WhatsApp Anda masih memiliki reservasi yang belum dibayar. Harap selesaikan pembayaran DP terlebih dahulu atau tunggu hingga 15 menit agar kedaluwarsa."
+          );
+        }
+
+        // Cocokkan WA dan nama sekaligus agar booking baru dengan nama berbeda tidak menimpa nama di riwayat lama
         const existing = await tx.customer.findFirst({
-          where: { whatsappNumber: phone },
+          where: { whatsappNumber: phone, fullName: data.fullName },
           orderBy: { id: "desc" },
         });
-
-        // Anti Slot-Hoarding / DoS: Tolak jika nomor WhatsApp masih memiliki booking yang belum dibayar
-        if (existing) {
-          const activeUnpaid = await tx.booking.findFirst({
-            where: {
-              customerId: existing.id,
-              bookingStatus: "MENUNGGU_PEMBAYARAN",
-            },
-          });
-          if (activeUnpaid) {
-            throw new BookingError(
-              "Nomor WhatsApp Anda masih memiliki reservasi yang belum dibayar. Harap selesaikan pembayaran DP terlebih dahulu atau tunggu hingga 15 menit agar kedaluwarsa."
-            );
-          }
-        }
 
         const customer = existing
           ? await tx.customer.update({
               where: { id: existing.id },
-              data: { fullName: data.fullName, email: data.email ?? existing.email },
+              data: { email: data.email ?? existing.email },
             })
           : await tx.customer.create({
               data: { fullName: data.fullName, whatsappNumber: phone, email: data.email },

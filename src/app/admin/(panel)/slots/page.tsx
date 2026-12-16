@@ -12,7 +12,7 @@ export default async function AdminSlotsPage() {
 
   return (
     <div className="flex flex-col flex-1">
-      <AdminHeader title="Pengaturan Kuota Slot & Kalender Toko (FR-10)" />
+      <AdminHeader title="Pengaturan Kuota Slot & Kalender Toko" />
 
       <main className="p-6 sm:p-8 space-y-6">
         <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-1">

@@ -7,12 +7,13 @@ import {
   TransaksiPeriodFilter,
   type WeekOption,
 } from "@/components/admin/transaksi-period-filter";
-import { formatRupiah, toNumber } from "@/lib/utils";
+import { buildTransaksiUrl, formatRupiah, toNumber } from "@/lib/utils";
 import { STORE } from "@/lib/constants";
 import {
   formatDateID,
   formatDateTimeWIB,
   getCalendarWeekRangeWIB,
+  parseCustomDateRangeWIB,
   todayISO,
 } from "@/lib/dates";
 import { DollarSign, CreditCard, Wallet, ArrowUpRight } from "lucide-react";
@@ -25,14 +26,6 @@ const MAX_WEEKS_BACK = 24;
 type PageProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
-
-function buildTransaksiUrl(type: string, week: number | null) {
-  const params = new URLSearchParams();
-  if (type && type !== "ALL") params.set("type", type);
-  if (week !== null) params.set("week", String(week));
-  const qs = params.toString();
-  return qs ? `/admin/transaksi?${qs}` : "/admin/transaksi";
-}
 
 function parseSelectedWeek(
   weekParam: string | string[] | undefined,
@@ -49,7 +42,10 @@ function parseSelectedWeek(
 export default async function AdminTransaksiPage(props: PageProps) {
   const searchParams = await props.searchParams;
   const type = typeof searchParams.type === "string" ? searchParams.type : "ALL";
-  const selectedWeek = parseSelectedWeek(searchParams.week, searchParams.range);
+  const fromParam = typeof searchParams.from === "string" ? searchParams.from : undefined;
+  const toParam = typeof searchParams.to === "string" ? searchParams.to : undefined;
+  const customRange = parseCustomDateRangeWIB(fromParam, toParam);
+  const selectedWeek = customRange ? null : parseSelectedWeek(searchParams.week, searchParams.range);
 
   const filterType =
     type === "DP_QRIS" || type === "PELUNASAN_OFFLINE"
@@ -68,15 +64,16 @@ export default async function AdminTransaksiPage(props: PageProps) {
     };
   });
 
-  const activeWeekRange = selectedWeek !== null ? getCalendarWeekRangeWIB(selectedWeek, today) : null;
+  const activeRange =
+    customRange ?? (selectedWeek !== null ? getCalendarWeekRangeWIB(selectedWeek, today) : null);
 
-  const periodFilter: Prisma.PaymentWhereInput = activeWeekRange
+  const periodFilter: Prisma.PaymentWhereInput = activeRange
     ? {
         OR: [
-          { transactionTime: { gte: activeWeekRange.start, lt: activeWeekRange.endExclusive } },
+          { transactionTime: { gte: activeRange.start, lt: activeRange.endExclusive } },
           {
             transactionTime: null,
-            createdAt: { gte: activeWeekRange.start, lt: activeWeekRange.endExclusive },
+            createdAt: { gte: activeRange.start, lt: activeRange.endExclusive },
           },
         ],
       }
@@ -120,8 +117,11 @@ export default async function AdminTransaksiPage(props: PageProps) {
     filteredTotal += toNumber(p.amount);
   }
 
-  const periodLabel =
-    selectedWeek !== null
+  const periodLabel = customRange
+    ? customRange.startIso === customRange.endIso
+      ? formatDateID(customRange.startIso, { day: "numeric", month: "short", year: "numeric" })
+      : `${formatDateID(customRange.startIso, { day: "numeric", month: "short" })} - ${formatDateID(customRange.endIso, { day: "numeric", month: "short", year: "numeric" })}`
+    : selectedWeek !== null
       ? weekOptions[selectedWeek]?.label ?? "Minggu Terpilih"
       : "Semua Waktu";
 
@@ -153,19 +153,22 @@ export default async function AdminTransaksiPage(props: PageProps) {
     })),
   };
 
-  const pdfFileName = activeWeekRange
-    ? `Rekap-Keuangan-RimTech-${activeWeekRange.startIso}_sd_${activeWeekRange.endIso}.pdf`
+  const pdfFileName = activeRange
+    ? `Rekap-Keuangan-RimTech-${activeRange.startIso}_sd_${activeRange.endIso}.pdf`
     : `Rekap-Keuangan-RimTech-Semua-${today}.pdf`;
 
   return (
     <div className="flex flex-col flex-1">
-      <AdminHeader title="Rekapitulasi Keuangan & Transaksi (FR-13)" />
+      <AdminHeader title="Rekapitulasi Keuangan & Transaksi" />
 
       <main className="p-6 sm:p-8 space-y-6">
         {/* Period Filter Bar + Convert to PDF */}
         <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-3">
           <TransaksiPeriodFilter
+            key={`${customRange?.startIso ?? ""}|${customRange?.endIso ?? ""}|${selectedWeek ?? ""}`}
             selectedWeek={selectedWeek}
+            customFrom={customRange?.startIso ?? null}
+            customTo={customRange?.endIso ?? null}
             activeType={type}
             options={weekOptions}
           />
@@ -182,7 +185,7 @@ export default async function AdminTransaksiPage(props: PageProps) {
                 {formatRupiah(totalOmzet)}
               </span>
               <span className="text-[11px] text-slate-400 mt-0.5 block">
-                {selectedWeek !== null ? periodLabel : "Akumulasi seluruh transaksi"}
+                {activeRange ? periodLabel : "Akumulasi seluruh transaksi"}
               </span>
             </div>
             <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
@@ -230,7 +233,12 @@ export default async function AdminTransaksiPage(props: PageProps) {
             {/* Type Filter buttons */}
             <div className="flex flex-wrap items-center gap-1">
               <Link
-                href={buildTransaksiUrl("ALL", selectedWeek)}
+                href={buildTransaksiUrl({
+                  type: "ALL",
+                  week: selectedWeek,
+                  from: customRange?.startIso,
+                  to: customRange?.endIso,
+                })}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
                   !type || type === "ALL" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
                 }`}
@@ -238,7 +246,12 @@ export default async function AdminTransaksiPage(props: PageProps) {
                 Semua
               </Link>
               <Link
-                href={buildTransaksiUrl("DP_QRIS", selectedWeek)}
+                href={buildTransaksiUrl({
+                  type: "DP_QRIS",
+                  week: selectedWeek,
+                  from: customRange?.startIso,
+                  to: customRange?.endIso,
+                })}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
                   type === "DP_QRIS" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
                 }`}
@@ -246,7 +259,12 @@ export default async function AdminTransaksiPage(props: PageProps) {
                 Hanya DP QRIS
               </Link>
               <Link
-                href={buildTransaksiUrl("PELUNASAN_OFFLINE", selectedWeek)}
+                href={buildTransaksiUrl({
+                  type: "PELUNASAN_OFFLINE",
+                  week: selectedWeek,
+                  from: customRange?.startIso,
+                  to: customRange?.endIso,
+                })}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
                   type === "PELUNASAN_OFFLINE" ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
                 }`}
